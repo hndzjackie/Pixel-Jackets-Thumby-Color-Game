@@ -1,10 +1,15 @@
 # RexyRunner.py
-# Rexy Runner for Thumby (72x40 OLED)
+# Rexy Runner for TinyCircuits Thumby Color (128x128)
 # Save to: /Games/RexyRunner/RexyRunner.py
 # Run: execfile('/Games/RexyRunner/RexyRunner.py')
 
-import thumby
+# Thumby Color engine imports (replaces monochrome thumby library)
+import engine_main
+import engine
+import engine_io
+import engine_draw
 import random
+import framebuf
 
 # Try to import ujson (MicroPython), fall back to json if needed
 try:
@@ -15,47 +20,237 @@ except ImportError:
 # -------------------------------
 # Persistent High Score Storage
 # -------------------------------
-SAVE_FILE = "/Games/RexyRunner/RexyRunnerSave.json"
+# Check both device Games path and local directory
+SAVE_FILES = [
+    "/Games/RexyRunner/RexyRunnerSave.json",
+    "RexyRunnerSave.json",
+]
 
 def load_hiscore():
-    try:
-        with open(SAVE_FILE, "r") as f:
-            data = jsonmod.load(f)
-        if isinstance(data, dict) and "hiscore" in data:
-            return int(data["hiscore"])
-    except:
-        pass
+    for path in SAVE_FILES:
+        try:
+            with open(path, "r") as f:
+                data = jsonmod.load(f)
+            if isinstance(data, dict) and "hiscore" in data:
+                return int(data["hiscore"])
+        except:
+            pass
     return 0
 
 def save_hiscore(hiscore):
+    for path in SAVE_FILES:
+        try:
+            with open(path, "w") as f:
+                jsonmod.dump({"hiscore": int(hiscore)}, f)
+            return
+        except:
+            # Fail silently if writing is not possible
+            pass
+
+# -------------------------------
+# Display / Timing (128x128 Color)
+# -------------------------------
+SCREEN_W = 128
+SCREEN_H = 128
+SPRITE_SCALE = 2  # 2x scale for 128x128 screen
+
+engine.fps_limit(30)  # 30 FPS target
+
+# Helper to pack normalized RGB (0.0-1.0) into RGB565 / Color object
+def make_color(r, g, b):
+    r5 = int(max(0.0, min(1.0, r)) * 31)
+    g6 = int(max(0.0, min(1.0, g)) * 63)
+    b5 = int(max(0.0, min(1.0, b)) * 31)
+    rgb565 = (r5 << 11) | (g6 << 5) | b5
     try:
-        with open(SAVE_FILE, "w") as f:
-            jsonmod.dump({"hiscore": int(hiscore)}, f)
+        return engine_draw.Color(r, g, b)
     except:
-        # Fail silently if writing is not possible
+        return rgb565
+
+def color_to_int(color):
+    return int(color.value) if hasattr(color, "value") else int(color)
+
+# Color Palette Definitions
+COL_WHITE = getattr(engine_draw, "white", make_color(1.0, 1.0, 1.0))
+COL_BLACK = getattr(engine_draw, "black", make_color(0.0, 0.0, 0.0))
+
+# Day Colors
+COL_DAY_BG     = make_color(0.82, 0.92, 1.00)
+COL_DAY_TEXT   = make_color(0.08, 0.12, 0.24)
+COL_DAY_DINO   = make_color(0.12, 0.52, 0.20)
+COL_DAY_CACTUS = make_color(0.05, 0.38, 0.15)
+COL_DAY_PTERO  = make_color(0.75, 0.20, 0.15)
+COL_DAY_CLOUD  = COL_WHITE
+COL_DAY_GROUND = make_color(0.72, 0.55, 0.20)
+
+# Night Colors
+COL_NIGHT_BG     = make_color(0.05, 0.07, 0.16)
+COL_NIGHT_TEXT   = COL_WHITE
+COL_NIGHT_DINO   = make_color(0.95, 0.78, 0.20)
+COL_NIGHT_CACTUS = make_color(0.25, 0.80, 0.55)
+COL_NIGHT_PTERO  = make_color(1.00, 0.42, 0.35)
+COL_NIGHT_CLOUD  = make_color(0.30, 0.40, 0.65)
+COL_NIGHT_GROUND = make_color(0.50, 0.42, 0.22)
+
+# Active Theme Colors
+FG_COLOR     = COL_DAY_TEXT
+BG_COLOR     = COL_DAY_BG
+DINO_COLOR   = COL_DAY_DINO
+CACTUS_COLOR = COL_DAY_CACTUS
+PTERO_COLOR  = COL_DAY_PTERO
+CLOUD_COLOR  = COL_DAY_CLOUD
+GROUND_COLOR = COL_DAY_GROUND
+
+def set_theme(night):
+    global FG_COLOR, BG_COLOR, DINO_COLOR, CACTUS_COLOR, PTERO_COLOR, CLOUD_COLOR, GROUND_COLOR
+    if night:
+        FG_COLOR     = COL_NIGHT_TEXT
+        BG_COLOR     = COL_NIGHT_BG
+        DINO_COLOR   = COL_NIGHT_DINO
+        CACTUS_COLOR = COL_NIGHT_CACTUS
+        PTERO_COLOR  = COL_NIGHT_PTERO
+        CLOUD_COLOR  = COL_NIGHT_CLOUD
+        GROUND_COLOR = COL_NIGHT_GROUND
+    else:
+        FG_COLOR     = COL_DAY_TEXT
+        BG_COLOR     = COL_DAY_BG
+        DINO_COLOR   = COL_DAY_DINO
+        CACTUS_COLOR = COL_DAY_CACTUS
+        PTERO_COLOR  = COL_DAY_PTERO
+        CLOUD_COLOR  = COL_DAY_CLOUD
+        GROUND_COLOR = COL_DAY_GROUND
+    try:
+        engine_draw.set_background_color(BG_COLOR)
+    except:
         pass
 
 # -------------------------------
-# Display / Timing
+# Input Helpers (engine_io)
 # -------------------------------
-SCREEN_W = 72
-SCREEN_H = 40
-WHITE = 1
-BLACK = 0
+# Check if button is currently held down
+def btn_pressed(btn):
+    val = getattr(btn, "is_pressed", False)
+    return val() if callable(val) else bool(val)
 
-FG_COLOR = WHITE
-BG_COLOR = BLACK
+# Check if button was just pressed this frame
+def btn_just_pressed(btn):
+    val = getattr(btn, "is_just_pressed", False)
+    return val() if callable(val) else bool(val)
 
-def set_theme(night):
-    global FG_COLOR, BG_COLOR
-    if night:
-        FG_COLOR = BLACK
-        BG_COLOR = WHITE
-    else:
-        FG_COLOR = WHITE
-        BG_COLOR = BLACK
+# -------------------------------
+# Pre-Compiled Span Helper & Font
+# -------------------------------
+# Pre-calculate horizontal pixel spans for fast fill_rect blitting
+def compile_spans(rows, scale=SPRITE_SCALE):
+    spans = []
+    h = len(rows)
+    w = len(rows[0]) if h > 0 else 0
+    for ry in range(h):
+        row = rows[ry]
+        rx = 0
+        while rx < w:
+            if row[rx] == '1':
+                start_rx = rx
+                while rx < w and row[rx] == '1':
+                    rx += 1
+                spans.append((ry * scale, start_rx * scale, (rx - start_rx) * scale))
+            else:
+                rx += 1
+    return spans
 
-thumby.display.setFPS(20)  # 20 FPS
+# Minimal 5x7 bitmap font for rendering text without external assets
+FONT_5X7 = {
+    ' ': ["000","000","000","000","000"],
+    ':': ["000","010","000","010","000"],
+    '=': ["000","111","000","111","000"],
+    '.': ["000","000","000","000","010"],
+    '-': ["000","000","111","000","000"],
+    '0': ["111","101","101","101","111"],
+    '1': ["010","110","010","010","111"],
+    '2': ["111","001","111","100","111"],
+    '3': ["111","001","111","001","111"],
+    '4': ["101","101","111","001","001"],
+    '5': ["111","100","111","001","111"],
+    '6': ["111","100","111","101","111"],
+    '7': ["111","001","001","010","010"],
+    '8': ["111","101","111","101","111"],
+    '9': ["111","101","111","001","111"],
+    'A': ["010","101","111","101","101"],
+    'B': ["110","101","110","101","110"],
+    'C': ["011","100","100","100","011"],
+    'D': ["110","101","101","101","110"],
+    'E': ["111","100","110","100","111"],
+    'F': ["111","100","110","100","100"],
+    'G': ["011","100","101","101","011"],
+    'H': ["101","101","111","101","101"],
+    'I': ["111","010","010","010","111"],
+    'L': ["100","100","100","100","111"],
+    'M': ["101","111","101","101","101"],
+    'N': ["101","111","111","101","101"],
+    'O': ["010","101","101","101","010"],
+    'P': ["110","101","110","100","100"],
+    'R': ["110","101","110","101","101"],
+    'S': ["011","100","010","001","110"],
+    'T': ["111","010","010","010","010"],
+    'U': ["101","101","101","101","111"],
+    'V': ["101","101","101","010","010"],
+    'X': ["101","101","010","101","101"],
+    'Y': ["101","101","010","010","010"],
+}
+
+# Pre-compiled font glyphs scaled 2x
+FONT_SPANS_2X = {ch: compile_spans(rows, 2) for ch, rows in FONT_5X7.items()}
+
+# -------------------------------
+# Display Driver (128x128 Double Buffer)
+# -------------------------------
+class Display128:
+    def __init__(self):
+        # Allocate an offscreen 128x128 RGB565 FrameBuffer (32 KB) so all drawing
+        # happens offscreen before being blitted in a single C operation.
+        self.buf = bytearray(SCREEN_W * SCREEN_H * 2)
+        self.canvas = framebuf.FrameBuffer(self.buf, SCREEN_W, SCREEN_H, framebuf.RGB565)
+        self.canvas.fill(color_to_int(BG_COLOR))
+
+    def fill(self, color):
+        self.canvas.fill(color_to_int(color))
+
+    def fillRect(self, x, y, w, h, color):
+        if w <= 0 or h <= 0:
+            return
+        self.canvas.fill_rect(int(x), int(y), int(w), int(h), color_to_int(color))
+
+    def drawText(self, text, x, y, color, scale=2):
+        cx = int(x)
+        cy = int(y)
+        col_val = color_to_int(color)
+        fill_rect = self.canvas.fill_rect
+        for ch in str(text).upper():
+            spans = FONT_SPANS_2X.get(ch)
+            if spans:
+                for dy, dx, sw in spans:
+                    fill_rect(cx + dx, cy + dy, sw, 2, col_val)
+            cx += 8
+
+    # Blit canvas to hardware display buffers
+    def present(self):
+        try:
+            back = engine_draw.back_fb()
+            if back is not None:
+                back.blit(self.canvas, 0, 0)
+        except:
+            pass
+        try:
+            front = engine_draw.front_fb()
+            if front is not None:
+                front.blit(self.canvas, 0, 0)
+        except:
+            pass
+
+    def update(self):
+        self.present()
+
+display = Display128()
 
 # -------------------------------
 # Screen States
@@ -66,57 +261,55 @@ STATE_PLAYING = 2
 STATE_GAMEOVER_MENU = 3
 
 # -------------------------------
-# Gameplay Tuning
+# Gameplay Tuning (Scaled for 128x128 @ 30 FPS)
 # -------------------------------
-GROUND_PAD = 0
-GROUND_Y = SCREEN_H - GROUND_PAD - 1
+GROUND_Y = 108
+GRAVITY = 0.85
+JUMP_VELOCITY = -10.5
 
-GRAVITY = 0.45
-JUMP_VELOCITY = -6.0
+# Game scroll speed: auto-accel with distance
+SPEED_START = 2.8
+SPEED_MAX = 6.5
+ACCELERATION = 0.0018
 
-# Game scroll speed: original pace, auto-accel with distance
-SPEED_START = 1.55
-SPEED_MAX = 3.6
-ACCELERATION = 0.0009
-
-MIN_GAP = 22
+MIN_GAP = 44
 GAP_COEFF = 0.65
-SPAWN_PROB = 0.035
+SPAWN_PROB = 0.04
 
 ACHIEVEMENT_EVERY = 50
 
 # -------------------------------
-# Safe beep
+# Safe beep (audio stub for Thumby Color)
 # -------------------------------
 def beep(freq=520, ms=50):
-    try:
-        thumby.audio.play(freq, ms)
-    except:
-        pass
+    pass
 
 # -------------------------------
 # Draw helpers
 # -------------------------------
-def draw_rows(d, x, y, rows, color=None):
+_SPAN_CACHE = {}
+
+def draw_rows(d, x, y, rows, color=None, scale=SPRITE_SCALE):
     if not rows:
         return
     if color is None:
         color = FG_COLOR
-    h = len(rows)
-    w = len(rows[0])
-    for ry in range(h):
-        yy = y + ry
-        if yy < 0 or yy >= SCREEN_H:
-            continue
-        row = rows[ry]
-        for rx in range(w):
-            if row[rx] == '1':
-                xx = x + rx
-                if 0 <= xx < SCREEN_W:
-                    d.setPixel(xx, yy, color)
 
-def rows_size(rows):
-    return (len(rows[0]), len(rows)) if rows else (0, 0)
+    key = id(rows)
+    spans = _SPAN_CACHE.get(key)
+    if spans is None:
+        spans = compile_spans(rows, scale)
+        _SPAN_CACHE[key] = spans
+
+    ix = int(x)
+    iy = int(y)
+    col_val = color_to_int(color)
+    fill_rect = d.canvas.fill_rect
+    for dy, dx, sw in spans:
+        fill_rect(ix + dx, iy + dy, sw, scale, col_val)
+
+def rows_size(rows, scale=SPRITE_SCALE):
+    return (len(rows[0]) * scale, len(rows) * scale) if rows else (0, 0)
 
 def aabb(ax, ay, aw, ah, bx, by, bw, bh):
     return (ax < bx + bw and ax + aw > bx and ay < by + bh and ay + ah > by)
@@ -410,11 +603,21 @@ PTERO_2 = [
     "0000000000110000",
 ]
 
+# Pre-compile spans at startup to avoid runtime compilation overhead
+for _sprite in (
+    DINO_STAND, DINO_RUN_1, DINO_RUN_2, DINO_CRASH, DINO_DUCK_1, DINO_DUCK_2,
+    CACTUS_SMALL_1, CACTUS_SMALL_2, CACTUS_SMALL_3,
+    CACTUS_LARGE_1, CACTUS_LARGE_2, CACTUS_LARGE_3,
+    CACTUS_THIN_1, CACTUS_THIN_2, CLOUD, CLOUD_SMALL,
+    GROUND_TILE_1, GROUND_TILE_2, GROUND_TILE_3, PTERO_1, PTERO_2
+):
+    _SPAN_CACHE[id(_sprite)] = compile_spans(_sprite, SPRITE_SCALE)
+
 # -------------------------------
 # Player Class
 # -------------------------------
 class Trex:
-    START_X = 10
+    START_X = 12
 
     def __init__(self):
         self.x = Trex.START_X
@@ -461,12 +664,12 @@ class Trex:
             beep(650, 40)
 
     def end_jump_early(self):
-        if self.jumping and self.vy < -2.0:
-            self.vy = -2.0
+        if self.jumping and self.vy < -3.8:
+            self.vy = -3.8
 
     def speed_drop(self):
         if self.jumping:
-            self.vy = max(self.vy, 2.6)
+            self.vy = max(self.vy, 4.8)
             beep(400, 40)
 
     def set_duck(self, pressed):
@@ -486,13 +689,13 @@ class Trex:
                 self.jumping = False
         else:
             self.y = self.ground_top_y(h)
-            # Animation tick: starts a bit faster now, speeds up further as run_speed grows
+            # Animation tick: speeds up as run_speed grows
             extra = max(0.0, run_speed - SPEED_START)
-            anim_step = 2 + int(extra * 1.5)  # 2 at start, higher as speed increases
+            anim_step = 2 + int(extra * 1.2)
             self.tick = (self.tick + anim_step) & 0xFF
 
     def draw(self, d):
-        draw_rows(d, int(self.x), int(self.y), self.current_rows())
+        draw_rows(d, int(self.x), int(self.y), self.current_rows(), DINO_COLOR)
 
     def bbox(self):
         w, h = self.current_size()
@@ -533,29 +736,26 @@ class Obstacle:
             self.remove = True
 
     def draw(self, d):
-        draw_rows(d, int(self.x), int(self.y), self.rows)
+        draw_rows(d, int(self.x), int(self.y), self.rows, CACTUS_COLOR)
 
     def bbox(self):
         return (int(self.x), int(self.y), self.w, self.h)
 
 class Cloud:
     def __init__(self):
-        if random.random() < 0.45:
-            self.rows = CLOUD_SMALL
-        else:
-            self.rows = CLOUD
+        self.rows = CLOUD_SMALL if random.random() < 0.45 else CLOUD
         self.w, self.h = rows_size(self.rows)
         self.x = SCREEN_W
-        self.y = random.randint(6, 18)
+        self.y = random.randint(20, 54)
         self.remove = False
 
     def update(self, speed):
-        self.x -= max(0.30, speed * 0.35)
+        self.x -= max(0.5, speed * 0.35)
         if self.x + self.w < 0:
             self.remove = True
 
     def draw(self, d):
-        draw_rows(d, int(self.x), int(self.y), self.rows)
+        draw_rows(d, int(self.x), int(self.y), self.rows, CLOUD_COLOR)
 
 class Pterodactyl:
     def __init__(self, y_level):
@@ -575,21 +775,21 @@ class Pterodactyl:
             self.remove = True
 
     def draw(self, d):
-        draw_rows(d, int(self.x), int(self.y), self.rows)
+        draw_rows(d, int(self.x), int(self.y), self.rows, PTERO_COLOR)
 
     def bbox(self):
         return (int(self.x), int(self.y), self.w, self.h)
 
 def draw_ground(d, scroll):
     start_x = -(int(scroll) % GTW)
-    y = GROUND_Y - GTH + 1
+    y = GROUND_Y - GTH + SPRITE_SCALE
     x = start_x
     tile_index = int(scroll // GTW)
     num_tiles = len(GROUND_TILES)
 
     while x < SCREEN_W:
         rows = GROUND_TILES[tile_index % num_tiles]
-        draw_rows(d, x, y, rows)
+        draw_rows(d, x, y, rows, GROUND_COLOR)
         x += GTW
         tile_index += 1
 
@@ -624,20 +824,20 @@ class Game:
             self.clouds.append(Cloud())
 
     def maybe_spawn_ptero(self):
-        if self.score < 80 or self.speed < 2.0:
+        if self.score < 80 or self.speed < 3.4:
             return
         if len(self.fliers) >= 1:
             return
-        if random.random() < 0.012:
-            low_y = GROUND_Y - 16
-            high_y = GROUND_Y - 24
+        if random.random() < 0.015:
+            low_y = GROUND_Y - 32
+            high_y = GROUND_Y - 48
             y_level = random.choice([low_y, high_y])
             self.fliers.append(Pterodactyl(y_level))
 
     def compute_gap(self):
-        base = max(MIN_GAP, int((MIN_GAP + 14) * GAP_COEFF + self.speed * 12))
-        jitter = random.randint(-6, 10)
-        return max(12, base + jitter)
+        base = max(MIN_GAP, int((MIN_GAP + 24) * GAP_COEFF + self.speed * 14))
+        jitter = random.randint(-10, 18)
+        return max(28, base + jitter)
 
     def update(self):
         if not self.started or self.crashed:
@@ -649,7 +849,7 @@ class Game:
 
         # Distance & score
         self.distance += self.speed
-        new_score = int(self.distance * 0.08)
+        new_score = int(self.distance * 0.05)
         if new_score > self.score:
             self.score = new_score
             if self.score >= self.achievement_next:
@@ -696,19 +896,19 @@ class Game:
         # Player (pass current speed so animation scales with it)
         self.trex.update(self.speed)
 
-        # Ground obstacle collision
+        # Ground obstacle collision (inset for tighter hitbox)
         if self.obstacles:
             o = self.obstacles[0]
             ax, ay, aw, ah = self.trex.bbox()
             bx, by, bw, bh = o.bbox()
-            if aabb(ax + 1, ay + 1, aw - 2, ah - 2, bx + 1, by + 1, bw - 2, bh - 2):
+            if aabb(ax + 4, ay + 4, aw - 8, ah - 8, bx + 2, by + 2, bw - 4, bh - 4):
                 self.crash()
 
         # Pterodactyl collision
         ax, ay, aw, ah = self.trex.bbox()
         for f in self.fliers:
             bx, by, bw, bh = f.bbox()
-            if aabb(ax + 1, ay + 1, aw - 2, ah - 2, bx + 1, by + 1, bw - 2, bh - 2):
+            if aabb(ax + 4, ay + 4, aw - 8, ah - 8, bx + 2, by + 2, bw - 4, bh - 4):
                 self.crash()
                 break
 
@@ -732,37 +932,27 @@ class Game:
         self.trex.draw(d)
 
         s = str(self.score)
-        hs = "H:" + str(self.hiscore)
-        d.drawText(s, SCREEN_W - (len(s) * 6) - 2, 2, FG_COLOR)
-        d.drawText(hs, 2, 2, FG_COLOR)
+        hs = "HI:" + str(self.hiscore)
+        d.drawText(hs, 4, 4, FG_COLOR, scale=2)
+        d.drawText(s, SCREEN_W - (len(s) * 8) - 4, 4, FG_COLOR, scale=2)
 
         d.update()
 
 # -------------------------------
-# Screen draw functions
+# Screen Draw Functions (128x128)
 # -------------------------------
 def draw_loading_screen(d, ticks):
     d.fill(BG_COLOR)
-
-    scroll = ticks * 0.4
+    scroll = ticks * 0.8
     draw_ground(d, scroll)
 
     frame = DINO_RUN_1 if ((ticks // 5) % 2) == 0 else DINO_RUN_2
     dw, dh = rows_size(frame)
-    dino_x = 6
-    dino_y = GROUND_Y - dh
-    draw_rows(d, dino_x, dino_y, frame)
+    draw_rows(d, 12, GROUND_Y - dh, frame, DINO_COLOR)
 
-    base_text = "Loading"
-    num_dots = (ticks // 10) % 4
-    text = base_text + ("." * num_dots)
-
-    text_w = len(text) * 6
-    text_x = (SCREEN_W - text_w) // 2
-    text_y = 4  # near top, away from dino
-
-    d.drawText(text, text_x, text_y, FG_COLOR)
-
+    text = "LOADING" + ("." * ((ticks // 8) % 4))
+    text_x = max(4, (SCREEN_W - (len(text) * 8)) // 2)
+    d.drawText(text, text_x, 24, FG_COLOR, scale=2)  # near top, away from dino
     d.update()
 
 def draw_title_screen(d, hiscore, ticks):
@@ -770,45 +960,29 @@ def draw_title_screen(d, hiscore, ticks):
 
     # Small moving cloud in mid-sky
     cw, ch = rows_size(CLOUD_SMALL)
-    cloud_speed = 0.4
-    cloud_x = -cw + int((ticks * cloud_speed) % (SCREEN_W + cw))
-    cloud_y = 12
-    draw_rows(d, cloud_x, cloud_y, CLOUD_SMALL)
+    cloud_x = -cw + int((ticks * 0.8) % (SCREEN_W + cw))
+    draw_rows(d, cloud_x, 38, CLOUD_SMALL, CLOUD_COLOR)
 
-    # Scrolling ground (0.6 per tick, chill preview)
-    ground_scroll = ticks * 0.6
-    draw_ground(d, ground_scroll)
+    # Scrolling ground preview
+    draw_ground(d, ticks * 1.2)
 
-    # Running dino near bottom-left, slower title animation (every 5 ticks)
+    # Running dino near bottom-left, title animation (every 5 ticks)
     frame = DINO_RUN_1 if ((ticks // 5) % 2) == 0 else DINO_RUN_2
     dw, dh = rows_size(frame)
-    dino_x = 4
-    dino_y = GROUND_Y - dh
-    draw_rows(d, dino_x, dino_y, frame)
+    draw_rows(d, 10, GROUND_Y - dh, frame, DINO_COLOR)
 
     # Title at top-center
-    title = "Rexy Runner"
-    t_w = len(title) * 6
-    title_x = (SCREEN_W - t_w) // 2
-    title_y = 0
-    d.drawText(title, title_x, title_y, FG_COLOR)
+    title = "REXY RUNNER"
+    d.drawText(title, max(2, (SCREEN_W - (len(title) * 8)) // 2), 6, FG_COLOR, scale=2)
 
     # High score on next line, right-aligned
-    hs_text = "Hi:" + str(hiscore)
-    hs_w = len(hs_text) * 6
-    hs_x = SCREEN_W - hs_w - 2
-    if hs_x < 0:
-        hs_x = 0
-    hs_y = 8
-    d.drawText(hs_text, hs_x, hs_y, FG_COLOR)
+    hs_text = "HI:" + str(hiscore)
+    d.drawText(hs_text, max(2, SCREEN_W - (len(hs_text) * 8) - 4), 22, FG_COLOR, scale=2)
 
-    # Blinking A=Start at bottom-right (menu remains A-only)
-    if (ticks // 20) % 2 == 0:
-        prompt = "A=Start"
-        p_w = len(prompt) * 6
-        p_x = SCREEN_W - p_w - 2
-        p_y = SCREEN_H - 10
-        d.drawText(prompt, p_x, p_y, FG_COLOR)
+    # Blinking A=START at bottom-right (menu remains A-only)
+    if (ticks // 15) % 2 == 0:
+        prompt = "A=START"
+        d.drawText(prompt, SCREEN_W - (len(prompt) * 8) - 4, SCREEN_H - 14, FG_COLOR, scale=2)
 
     d.update()
 
@@ -817,29 +991,25 @@ def draw_gameover_menu(d, score, hiscore, ticks):
 
     # Centered "GAME OVER"
     title = "GAME OVER"
-    t_w = len(title) * 6
-    t_x = (SCREEN_W - t_w) // 2
-    d.drawText(title, t_x, 2, FG_COLOR)
+    d.drawText(title, (SCREEN_W - (len(title) * 8)) // 2, 18, PTERO_COLOR, scale=2)
 
-    # Centered score + hi-score line
-    score_text = "S:" + str(score) + " H:" + str(hiscore)
-    s_w = len(score_text) * 6
-    s_x = (SCREEN_W - s_w) // 2
-    if s_x < 0:
-        s_x = 0
-    d.drawText(score_text, s_x, 12, FG_COLOR)
+    # Centered score + hi-score lines
+    score_text = "SCORE:" + str(score)
+    d.drawText(score_text, max(4, (SCREEN_W - (len(score_text) * 8)) // 2), 42, FG_COLOR, scale=2)
 
-    # Blinking A=Restart (flashes)
+    hi_text = "HI:" + str(hiscore)
+    d.drawText(hi_text, max(4, (SCREEN_W - (len(hi_text) * 8)) // 2), 58, FG_COLOR, scale=2)
+
+    # Blinking A=RESTART (flashes)
     if (ticks // 10) % 2 == 0:
-        d.drawText("A=Restart", 4, 22, FG_COLOR)
+        d.drawText("A=RESTART", 28, 86, DINO_COLOR, scale=2)
 
-    # Static B=Title
-    d.drawText("B=Title", 4, 30, FG_COLOR)
-
+    # Static B=TITLE
+    d.drawText("B=TITLE", 36, 104, FG_COLOR, scale=2)
     d.update()
 
 # -------------------------------
-# Main loop (state machine)
+# Main Loop (State Machine)
 # -------------------------------
 initial_hiscore = load_hiscore()
 game = Game(initial_hiscore)
@@ -851,37 +1021,37 @@ title_ticks = 0
 gameover_ticks = 0
 
 while True:
+    # Frame synchronization (blocks until next frame period)
+    if not engine.tick():
+        continue
+
+    # Immediately present the completed offscreen canvas after engine.tick()
+    display.present()
+
     if screen_state == STATE_LOADING:
         loading_ticks += 1
-
-        if thumby.buttonA.justPressed():
+        if btn_just_pressed(engine_io.A) or loading_ticks > 35:
             screen_state = STATE_TITLE
             title_ticks = 0
-        elif loading_ticks > 40:
-            screen_state = STATE_TITLE
-            title_ticks = 0
-
-        draw_loading_screen(thumby.display, loading_ticks)
+        draw_loading_screen(display, loading_ticks)
 
     elif screen_state == STATE_TITLE:
         game.started = False
         game.crashed = False
-
         title_ticks += 1
 
         # Menu: still A=Start only
-        if thumby.buttonA.justPressed():
+        if btn_just_pressed(engine_io.A):
             game.reset()
             game.started = True
             screen_state = STATE_PLAYING
             prevJump = False
-
-        draw_title_screen(thumby.display, game.hiscore, title_ticks)
+        draw_title_screen(display, game.hiscore, title_ticks)
 
     elif screen_state == STATE_PLAYING:
         # --- Jump on A or B ---
-        jump_just_pressed = thumby.buttonA.justPressed() or thumby.buttonB.justPressed()
-        jump_pressed = thumby.buttonA.pressed() or thumby.buttonB.pressed()
+        jump_just_pressed = btn_just_pressed(engine_io.A) or btn_just_pressed(engine_io.B)
+        jump_pressed = btn_pressed(engine_io.A) or btn_pressed(engine_io.B)
 
         if jump_just_pressed:
             if not game.started:
@@ -896,21 +1066,21 @@ while True:
 
         # --- Duck on any D-pad direction ---
         duck_pressed = (
-            thumby.buttonU.pressed() or
-            thumby.buttonD.pressed() or
-            thumby.buttonL.pressed() or
-            thumby.buttonR.pressed()
+            btn_pressed(engine_io.UP) or
+            btn_pressed(engine_io.DOWN) or
+            btn_pressed(engine_io.LEFT) or
+            btn_pressed(engine_io.RIGHT)
         )
 
         # Keep speed-drop on D-pad Down justPressed (affects fall, not game scroll)
-        if thumby.buttonD.justPressed():
+        if btn_just_pressed(engine_io.DOWN):
             game.trex.speed_drop()
 
         game.trex.set_duck(duck_pressed)
 
         # Update and draw game
         game.update()
-        game.draw(thumby.display)
+        game.draw(display)
 
         if game.crashed:
             screen_state = STATE_GAMEOVER_MENU
@@ -920,7 +1090,7 @@ while True:
         gameover_ticks += 1
 
         # A = restart run (menu still uses A)
-        if thumby.buttonA.justPressed():
+        if btn_just_pressed(engine_io.A):
             game.reset()
             game.started = True
             screen_state = STATE_PLAYING
@@ -928,11 +1098,9 @@ while True:
             gameover_ticks = 0
 
         # B = back to title screen
-        if thumby.buttonB.justPressed():
+        if btn_just_pressed(engine_io.B):
             screen_state = STATE_TITLE
             title_ticks = 0
             gameover_ticks = 0
 
-        draw_gameover_menu(thumby.display, game.score, game.hiscore, gameover_ticks)
-
-
+        draw_gameover_menu(display, game.score, game.hiscore, gameover_ticks)
