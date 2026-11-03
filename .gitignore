@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Thumby saves & local runtime files
+RexyRunnerSave.json
+*.json
+!arcade_description.txt
+
