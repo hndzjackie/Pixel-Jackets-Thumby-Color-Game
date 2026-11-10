@@ -106,26 +106,66 @@ def btn_just_pressed(btn):
 # Pre-Compiled Span Helpers & Cache
 # -------------------------------
 _SPAN_CACHE = {}
+_SPRITE_COLOR_MAP = {}
+_SPRITE_SCALE_MAP = {}
 
-def compile_spans(rows, scale=SPRITE_SCALE):
+def register_multicolor_sprite(rows, color_map, scale=None):
+    """Register a per-character color map (and optional custom scale) for a sprite."""
+    if not rows or not color_map:
+        return rows
+    rid = id(rows)
+    _SPRITE_COLOR_MAP[rid] = {
+        ch: color_to_int(col) for ch, col in color_map.items()
+    }
+    if scale is not None:
+        _SPRITE_SCALE_MAP[rid] = float(scale)
+    return rows
+
+def compile_spans(rows, scale=None):
     """Pre-calculate horizontal pixel spans for fast fill_rect blitting."""
     spans = []
     h = len(rows)
     w = len(rows[0]) if h > 0 else 0
+    rid = id(rows)
+    cmap = _SPRITE_COLOR_MAP.get(rid)
+    if rid in _SPRITE_SCALE_MAP:
+        scale = _SPRITE_SCALE_MAP[rid]
+    elif scale is None:
+        scale = SPRITE_SCALE
+
     for ry in range(h):
         row = rows[ry]
+        y0 = int(ry * scale + 0.5)
+        y1 = int((ry + 1) * scale + 0.5)
+        sh = max(1, y1 - y0)
         rx = 0
-        while rx < w:
-            if row[rx] == '1':
-                start_rx = rx
-                while rx < w and row[rx] == '1':
+        if cmap is not None:
+            while rx < w:
+                ch = row[rx]
+                if ch != '0' and ch in cmap:
+                    start_rx = rx
+                    col_val = cmap[ch]
+                    while rx < w and row[rx] == ch:
+                        rx += 1
+                    x0 = int(start_rx * scale + 0.5)
+                    x1 = int(rx * scale + 0.5)
+                    spans.append((y0, x0, max(1, x1 - x0), sh, col_val))
+                else:
                     rx += 1
-                spans.append((ry * scale, start_rx * scale, (rx - start_rx) * scale))
-            else:
-                rx += 1
+        else:
+            while rx < w:
+                if row[rx] == '1':
+                    start_rx = rx
+                    while rx < w and row[rx] == '1':
+                        rx += 1
+                    x0 = int(start_rx * scale + 0.5)
+                    x1 = int(rx * scale + 0.5)
+                    spans.append((y0, x0, max(1, x1 - x0), sh, None))
+                else:
+                    rx += 1
     return spans
 
-def draw_rows(d, x, y, rows, color=None, scale=SPRITE_SCALE):
+def draw_rows(d, x, y, rows, color=None, scale=None):
     """Draw rows using precompiled spans."""
     if not rows:
         return
@@ -140,13 +180,20 @@ def draw_rows(d, x, y, rows, color=None, scale=SPRITE_SCALE):
 
     ix = int(x)
     iy = int(y)
-    col_val = color_to_int(color)
+    default_col = color_to_int(color)
     fill_rect = d.canvas.fill_rect
-    for dy, dx, sw in spans:
-        fill_rect(ix + dx, iy + dy, sw, scale, col_val)
+    for dy, dx, sw, sh, span_col in spans:
+        fill_rect(ix + dx, iy + dy, sw, sh, default_col if span_col is None else span_col)
 
-def rows_size(rows, scale=SPRITE_SCALE):
-    return (len(rows[0]) * scale, len(rows) * scale) if rows else (0, 0)
+def rows_size(rows, scale=None):
+    if not rows:
+        return (0, 0)
+    rid = id(rows)
+    if rid in _SPRITE_SCALE_MAP:
+        scale = _SPRITE_SCALE_MAP[rid]
+    elif scale is None:
+        scale = SPRITE_SCALE
+    return (int(len(rows[0]) * scale + 0.5), int(len(rows) * scale + 0.5))
 
 def aabb(ax, ay, aw, ah, bx, by, bw, bh):
     """Axis-Aligned Bounding Box collision check."""
@@ -213,9 +260,67 @@ class Display128:
         self.buf = bytearray(SCREEN_W * SCREEN_H * 2)
         self.canvas = framebuf.FrameBuffer(self.buf, SCREEN_W, SCREEN_H, framebuf.RGB565)
         self.canvas.fill(color_to_int(COL_BLACK))
+        self._bg_cache_path = None
+        self._bg_cache_buf = None
+        self._bg_cache_fb = None
 
     def fill(self, color):
         self.canvas.fill(color_to_int(color))
+
+    def _load_rle_bg(self, rel_path):
+        for prefix in ("/Games/RexyRunner/", ""):
+            try:
+                with open(prefix + rel_path, "rb") as f:
+                    data = f.read()
+                if len(data) < 6 or data[0:4] != b"GBG1":
+                    continue
+                num_colors = data[4]
+                pal_ints = []
+                idx = 5
+                for _ in range(num_colors):
+                    r = data[idx] / 255.0
+                    g = data[idx + 1] / 255.0
+                    b = data[idx + 2] / 255.0
+                    pal_ints.append(color_to_int(make_color(r, g, b)))
+                    idx += 3
+
+                if self._bg_cache_buf is None:
+                    self._bg_cache_buf = bytearray(SCREEN_W * SCREEN_H * 2)
+                    self._bg_cache_fb = framebuf.FrameBuffer(
+                        self._bg_cache_buf, SCREEN_W, SCREEN_H, framebuf.RGB565
+                    )
+
+                fill_rect = self._bg_cache_fb.fill_rect
+                dlen = len(data)
+                for y in range(SCREEN_H):
+                    x = 0
+                    while x < SCREEN_W and idx + 1 < dlen:
+                        run_len = data[idx]
+                        c_idx = data[idx + 1]
+                        idx += 2
+                        fill_rect(x, y, run_len, 1, pal_ints[c_idx])
+                        x += run_len
+
+                self._bg_cache_path = rel_path
+                return True
+            except:
+                pass
+        return False
+
+    def draw_background(self, theme, is_night=False):
+        """Draw a theme's 128x128 static background if defined, else fill with palette bg."""
+        bg_files = theme.get("bg_files") if isinstance(theme, dict) else None
+        bg_rel = bg_files.get("night" if is_night else "day") if bg_files else None
+        if bg_rel:
+            if self._bg_cache_path != bg_rel:
+                if not self._load_rle_bg(bg_rel):
+                    self._bg_cache_path = None
+            if self._bg_cache_path == bg_rel and self._bg_cache_fb is not None:
+                self.canvas.blit(self._bg_cache_fb, 0, 0)
+                return
+
+        pal = theme["palette"]["night" if is_night else "day"]
+        self.fill(pal["bg"])
 
     def fillRect(self, x, y, w, h, color):
         if w <= 0 or h <= 0:
@@ -230,8 +335,8 @@ class Display128:
         for ch in str(text).upper():
             spans = FONT_SPANS_2X.get(ch)
             if spans:
-                for dy, dx, sw in spans:
-                    fill_rect(cx + dx, cy + dy, sw, 2, col_val)
+                for dy, dx, sw, sh, _ in spans:
+                    fill_rect(cx + dx, cy + dy, sw, sh, col_val)
             cx += 8
 
     def present(self):

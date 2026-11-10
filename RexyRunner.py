@@ -72,6 +72,8 @@ class Game:
         self.__init__(theme_idx=saved_idx, hiscore=saved_hs)
 
     def maybe_spawn_scenery(self):
+        if not self.theme.get("scenery"):
+            return
         if len(self.scenery) < 4 and random.random() < 0.025:
             self.scenery.append(Scenery(self.theme))
 
@@ -81,7 +83,8 @@ class Game:
         if len(self.fliers) >= 1:
             return
         if random.random() < 0.015:
-            low_y = GROUND_Y - 32
+            stand_h = max(26, self.player.current_size()[1])
+            low_y = GROUND_Y - stand_h
             high_y = GROUND_Y - 48
             y_level = random.choice([low_y, high_y])
             self.fliers.append(Flier(self.theme, y_level))
@@ -161,7 +164,7 @@ class Game:
 
     def draw(self, d):
         pal = self.palette
-        d.fill(pal["bg"])
+        d.draw_background(self.theme, self.night)
 
         for sc in self.scenery:
             sc.draw(d, pal["scenery"])

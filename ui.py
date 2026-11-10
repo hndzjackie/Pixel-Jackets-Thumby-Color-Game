@@ -13,7 +13,7 @@ from obstacles import draw_ground
 # -------------------------------
 def draw_loading_screen(d, ticks, theme):
     palette = theme["palette"]["day"]
-    d.fill(palette["bg"])
+    d.draw_background(theme, False)
 
     scroll = ticks * 0.8
     draw_ground(d, scroll, theme.get("ground_tiles", []), palette["ground"])
@@ -34,7 +34,7 @@ def draw_loading_screen(d, ticks, theme):
 # -------------------------------
 def draw_title_screen(d, hiscore, ticks, theme):
     palette = theme["palette"]["day"]
-    d.fill(palette["bg"])
+    d.draw_background(theme, False)
 
     # Mid-sky scenery preview
     scenery = theme.get("scenery", [])

@@ -103,6 +103,9 @@ class Player:
     def bbox(self):
         """Hitbox bounds (x, y, width, height)."""
         w, h = self.current_size()
+        if self.ducking:
+            dh = min(18, max(10, h - 6))
+            return (int(self.x), int(self.y) + (h - dh), w, dh)
         return (int(self.x), int(self.y), w, h)
 
     def reset(self):
