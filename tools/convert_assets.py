@@ -1,5 +1,5 @@
 # tools/convert_assets.py
-# Generic utility to convert character PNGs in sprites/<character>/ into:
+# Generic utility to convert character PNGs in "sprite sheets/" into:
 # 1. Multi-color character sprite matrices + RGB565 color map for themes/theme_<character>.py
 # 2. Compact RLE 128x128 background binaries (*_bg_day.bin, *_bg_night.bin)
 #
@@ -110,7 +110,7 @@ def convert_character_sprites(char_name, sprite_paths):
 
 def main():
     char_name = sys.argv[1].lower() if len(sys.argv) > 1 else "groot"
-    base_dir = os.path.join("sprites", char_name)
+    base_dir = "sprite sheets"
     if not os.path.isdir(base_dir):
         print(f"Directory not found: {base_dir}")
         sys.exit(1)

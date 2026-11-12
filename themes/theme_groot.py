@@ -47,7 +47,7 @@ CHAR_ICON = [
 ]
 
 # -------------------------------
-# Multi-Color 25x16 Sprites (from sprites/groot/*.png)
+# Multi-Color 25x16 Sprites (from sprite sheets/groot_*.png)
 # -------------------------------
 # Scale factor for Groot's 25x16 sprites:
 # 2.0 = 50x32 px (original 2x), 1.5 = 38x24 px, 1.25 = 31x20 px, 1.0 = 25x16 px
@@ -62,7 +62,7 @@ GROOT_SPRITE_COLORS = {
     "6": make_color(0.055, 0.051, 0.043),  # Collar/shoulder accent RGB(14, 13, 11)
 }
 
-# sprites/groot/groot_stand.png (25x16)
+# sprite sheets/groot_stand.png (25x16)
 RUNNER_STAND = register_multicolor_sprite([
     "0000000000000001111100000",
     "1111100000000011122311000",
@@ -82,7 +82,7 @@ RUNNER_STAND = register_multicolor_sprite([
     "0011111100001111110000000",
 ], GROOT_SPRITE_COLORS, scale=GROOT_SCALE)
 
-# sprites/groot/groot_run.png (25x16)
+# sprite sheets/groot_run.png (25x16)
 RUNNER_RUN_2 = register_multicolor_sprite([
     "0000000000000001111100000",
     "1111100000000011122311000",
@@ -102,7 +102,7 @@ RUNNER_RUN_2 = register_multicolor_sprite([
     "0000000000000000000000000",
 ], GROOT_SPRITE_COLORS, scale=GROOT_SCALE)
 
-# sprites/groot/groot_crouch.png (25x14, top 2 empty rows trimmed for lower profile)
+# sprite sheets/groot_crouch.png (25x14, top 2 empty rows trimmed for lower profile)
 RUNNER_DUCK_1 = register_multicolor_sprite([
     "1111100000000000000000000",
     "1222100000000000000000000",
@@ -157,8 +157,8 @@ THEME = {
         "night": NIGHT_PALETTE,
     },
     "bg_files": {
-        "day": "sprites/groot/groot_bg_day.bin",
-        "night": "sprites/groot/groot_bg_night.bin",
+        "day": "sprite sheets/groot_bg_day.bin",
+        "night": "sprite sheets/groot_bg_night.bin",
     },
     "player": {
         "stand": RUNNER_STAND,
