@@ -11,6 +11,7 @@ from rgb_movement import (
     BEAR_RUN_3,
     BEAR_CROUCH,
     BEAR_CRASH,
+    BEAR_OBS_FLYING,
     BEAR_OBS_GROUND,
     BEAR_JUMP,
 )
