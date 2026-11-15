@@ -1,19 +1,26 @@
 # themes/__init__.py
-# Theme Registry: holds all currently implemented character levels.
+# Theme Registry: holds all selectable character themes.
+# Selecting a character locks its sprites, backgrounds, obstacles, and palettes
+# across all 4 gameplay levels defined in levels.py.
 #
-# HOW TEAMS ADD A NEW THEME:
-# 1. Copy `theme_template.py` to `theme_<your_animal>.py`
+# HOW TEAMS ADD A NEW CHARACTER THEME:
+# 1. Copy `theme_template.py` to `theme_<your_character>.py`
 # 2. Import it here and add it to ALL_THEMES!
 
 from themes.theme_rexy import THEME as THEME_REXY
 from themes.theme_groot import THEME as THEME_GROOT
 from common import compile_spans, SPRITE_SCALE, _SPAN_CACHE
 
-# Active playable themes. Starts with just the original base character: Rexy!
-# As you and your team create new characters (Buzz, Groot, etc.), add them here.
+# Active selectable character themes (4 teammate character slots):
+# - Bon:    themes/theme_<bon>.py
+# - Jackie: themes/theme_groot.py (THEME_GROOT)
+# - Nick:   themes/theme_<nick>.py
+# - Kerry:  themes/theme_<kerry>.py
+# Note: THEME_REXY serves as the base starter character and shared sprite fallback
+# until all 4 teammate characters are added.
 ALL_THEMES = [
-    THEME_REXY,   # The original Chrome Dino runner (Base)
-    THEME_GROOT,  # Jackie's dog Groot
+    THEME_REXY,   # Base starter / fallback character (Rexy)
+    THEME_GROOT,  # Jackie's character: Groot
 ]
 
 def get_theme(index):

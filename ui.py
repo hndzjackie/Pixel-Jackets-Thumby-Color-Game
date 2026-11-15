@@ -1,5 +1,5 @@
 # ui.py
-# Title screen, 5-character select menu, HUD, and Game Over screen.
+# Title screen, Character Select menu (4 teammate heroes), HUD, and Game Over screen.
 # Module Owner: Jackie
 
 from common import (
@@ -69,16 +69,13 @@ def draw_title_screen(d, hiscore, ticks, theme):
     d.update()
 
 # -------------------------------
-# 5-Character Select Menu (Jackie)
+# Character Select Menu (Jackie)
 # -------------------------------
 def draw_char_select_screen(d, selected_idx, themes, ticks):
     """
-    Carousel menu to browse and select between all 5 characters:
-    Character 0: Georgia Tech (Base)
-    Character 1: Bon's Animal
-    Character 2: Jackie's Animal
-    Character 3: Nick's Animal
-    Character 4: Kerry's Animal
+    Carousel menu to browse and select between the team's 4 playable characters
+    (Bon, Jackie's Groot, Nick, and Kerry, plus base fallback while in progress).
+    The selected character theme stays active across all 4 levels.
     """
     total = len(themes)
     current_theme = themes[selected_idx % total]

@@ -1,6 +1,6 @@
 # common.py
 # Shared hardware constants, display utilities, font, and drawing helpers.
-# All modules (player, obstacles, ui, themes, RexyRunner) import from here.
+# All modules (player, obstacles, ui, themes, levels, RexyRunner) import from here.
 
 import sys
 # Ensure both local and Thumby Color device paths are in sys.path
@@ -232,12 +232,14 @@ FONT_5X7 = {
     'G': ["011","100","101","101","011"],
     'H': ["101","101","111","101","101"],
     'I': ["111","010","010","010","111"],
+    'J': ["011","001","001","101","010"],
     'K': ["101","101","110","101","101"],
     'L': ["100","100","100","100","111"],
     'M': ["101","111","101","101","101"],
     'N': ["101","111","111","101","101"],
     'O': ["010","101","101","101","010"],
     'P': ["110","101","110","100","100"],
+    'Q': ["010","101","101","101","011"],
     'R': ["110","101","110","101","101"],
     'S': ["011","100","010","001","110"],
     'T': ["111","010","010","010","010"],

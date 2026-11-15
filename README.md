@@ -1,44 +1,49 @@
 # Pixel-Jackets-Thumby-Color-Game
 
-An infinite runner for the TinyCircuits Thumby Color (RP2350, 128x128 color display) with a pluggable character & theme system.
+An infinite runner for the TinyCircuits Thumby Color (RP2350, 128x128 color display) with a pluggable **4-Character Theme** & **4-Level Progression** architecture.
 
 ---
 
-## 🏗️ Architecture & Module Ownership
+## 🏗️ Architecture & Team Ownership
 
-The codebase is split into 4 clean modules with zero circular dependencies:
+**Character Themes (`themes/`)** and **Level Progression (`levels.py`)** are cleanly decoupled:
+
+- **Selectable Character Theme (`themes/`)**: Controls **visuals**—runner sprites, 128x128 day/night backgrounds, obstacles, and color palettes. Once a player selects a character (e.g. **Groot**), that character's theme stays active across **all 4 levels**.
+- **Level Progression (`levels.py`)**: Controls **stage tuning**—every 100 points (`0`, `100`, `200`, `300+`), the game seamlessly switches to the next teammate's level dictionary (`LEVEL_1_BON` → `LEVEL_2_JACKIE` → `LEVEL_3_NICK` → `LEVEL_4_KERRY`).
 
 ```text
 Pixel-Jackets-Thumby-Color-Game/
-├── RexyRunner.py          # State machine, game loop, speed scaling (Kerry)
+├── RexyRunner.py          # State machine, game loop, level/theme coordinator (Kerry)
+├── levels.py              # 4-level progression tuning & per-teammate level dicts (Shared / Per-Level Owner)
 ├── common.py              # Display128, compile_spans, draw_rows, constants (Shared)
 ├── player.py              # Runner physics, jump/duck state, hitbox (Nick)
 ├── obstacles.py           # Spawner, scrolling parallax, fliers, collision (Bon)
 ├── ui.py                  # Title, dynamic Character Select Menu, HUD, Game Over (Jackie)
+├── tools/
+│   └── convert_assets.py  # PNG -> sprite matrix & RLE 128x128 background converter
 └── themes/
-    ├── __init__.py        # Theme registry (list of active characters)
-    ├── theme_template.py  # Blueprint showing how to build a character level
-    └── theme_rexy.py      # Base working character: Original Dino / Rexy
+    ├── __init__.py        # Theme registry (list of active selectable characters)
+    ├── theme_template.py  # Blueprint showing how to build a character theme
+    ├── theme_rexy.py      # Base fallback character & default sprites (Rexy)
+    └── theme_groot.py     # Jackie's character theme: Groot
 ```
 
-| Member | Engine Responsibility | Personal Theme File |
-| :--- | :--- | :--- |
-| **Kerry** | [`RexyRunner.py`](RexyRunner.py): Game coordinator, state transitions, hiscore storage | `themes/theme_<kerry_animal>.py` |
-| **Jackie** | [`ui.py`](ui.py): Title screen, character carousel, HUD, Game Over | `themes/theme_groot.py` (Groot) |
-| **Nick** | [`player.py`](player.py): Runner physics, variable jump, ducking, hitbox | `themes/theme_<nick_animal>.py` |
-| **Bon** | [`obstacles.py`](obstacles.py): Spawner math, clouds, fliers, ground tiling, collision | `themes/theme_<bon_animal>.py` |
+| Level | Score Range | Member | Level Section ([`levels.py`](levels.py)) | Character Theme (`themes/`) | Engine Module |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Level 1** | `0 – 99` | **Bon** | `LEVEL_1_BON` | `themes/theme_<bon>.py` | [`obstacles.py`](obstacles.py): Spawner, scenery, fliers, ground, collision |
+| **Level 2** | `100 – 199` | **Jackie** | `LEVEL_2_JACKIE` | [`themes/theme_groot.py`](themes/theme_groot.py) (`GROOT`) | [`ui.py`](ui.py): Title screen, character carousel, HUD, Game Over |
+| **Level 3** | `200 – 299` | **Nick** | `LEVEL_3_NICK` | `themes/theme_<nick>.py` | [`player.py`](player.py): Runner physics, variable jump, ducking, hitbox |
+| **Level 4** | `300+` (Endless) | **Kerry** | `LEVEL_4_KERRY` | `themes/theme_<kerry>.py` | [`RexyRunner.py`](RexyRunner.py): Game coordinator, state machine, hiscore |
 
 ---
 
-## 🎨 How to Create a Character & Theme (2 Steps)
+## 🎨 How to Create Your Character & Theme (2 Steps)
 
-Right now, the game only has **Rexy** (the base Dino character from the original game).
-
-When any team member wants to build their character (e.g. Jackie creating Groot, Kerry creating Buzz, etc.):
+When building your selectable character (e.g. Jackie's Groot, Buzz, Bear, etc.):
 
 1. **Duplicate [`themes/theme_template.py`](themes/theme_template.py)**:
    - Name it after your character: e.g. `themes/theme_groot.py` (or `theme_buzz.py`).
-   - Give it a name (`"name": "GROOT"`), author (`"author": "JACKIE"`), and customize your colors/sprites.
+   - Give it a name (`"name": "GROOT"`), author (`"author": "JACKIE"`), and customize your colors, sprites, and optional `bg_files`.
 
 2. **Add it to [`themes/__init__.py`](themes/__init__.py)**:
    ```python
@@ -51,7 +56,26 @@ When any team member wants to build their character (e.g. Jackie creating Groot,
    ]
    ```
 
-**The game's Character Select menu will automatically detect your new character** and expand from `< 1/1 >` to `< 1/2 >`, `< 1/3 >`, etc. No other code needs to be modified.
+**The Character Select menu automatically detects new characters** and expands (`< 1/2 >`, `< 1/3 >`, `< 1/4 >`). Once selected, your character is used across all 4 levels.
+
+---
+
+## 📈 How to Customize Your Level ([`levels.py`](levels.py))
+
+Out of the box, all 4 level dictionaries in [`levels.py`](levels.py) are pre-filled with the baseline `RexyRunner.py` / `common.py` values—so the game works completely normally even before everyone has customized their level.
+
+To design your assigned level without merge conflicts:
+
+1. Open [`levels.py`](levels.py) and find your `# TODO` section:
+   - **Bon**: `LEVEL_1_BON` (`0 – 99` pts)
+   - **Jackie**: `LEVEL_2_JACKIE` (`100 – 199` pts)
+   - **Nick**: `LEVEL_3_NICK` (`200 – 299` pts)
+   - **Kerry**: `LEVEL_4_KERRY` (`300+` endless pts)
+2. Edit only the values inside your dictionary:
+   - **Lighting**: `"night_mode"` (`"day"`, `"night"`, or `"cycle"` every 100 pts — uses the player's selected character theme!)
+   - **Speed Curve**: `"speed_start"`, `"speed_max"`, `"acceleration"`
+   - **Ground Hazards**: `"min_gap"`, `"gap_coeff"`, `"spawn_prob"`, `"thin_prob"`, `"small_prob"`, `"max_cluster"`
+   - **Aerial Fliers**: `"flier_min_score"`, `"flier_min_speed"`, `"flier_prob"`, `"max_fliers"`
 
 ---
 

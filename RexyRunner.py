@@ -28,6 +28,7 @@ from common import (
     STATE_LOADING, STATE_TITLE, STATE_CHAR_SELECT, STATE_PLAYING, STATE_GAMEOVER
 )
 from themes import ALL_THEMES, get_theme
+from levels import get_level, get_level_index_for_score
 from player import Player
 from obstacles import Obstacle, Scenery, Flier, draw_ground, check_collision
 import ui
@@ -55,8 +56,35 @@ class Game:
         self.night = False
         self.next_theme_swap = 100
 
+        self.level_idx = 0
+        self.level = get_level(0)
+        self._apply_level(0, initial=True)
+
+    def _apply_level(self, level_idx, initial=False):
+        """Activate level tuning without changing the player's selected character theme."""
+        self.level_idx = level_idx
+        self.level = get_level(level_idx)
+        start_spd = self.level.get("speed_start", SPEED_START)
+        if initial:
+            self.speed = start_spd
+        else:
+            self.speed = max(self.speed, start_spd)
+
+        night_mode = self.level.get("night_mode", "cycle")
+        if night_mode == "night":
+            self.night = True
+        elif night_mode == "day":
+            self.night = False
+        else:
+            if initial:
+                self.night = False
+                self.next_theme_swap = 100
+            else:
+                self.night = not self.night
+                self.next_theme_swap = ((self.score // 100) + 1) * 100
+
     def set_theme(self, theme_idx):
-        """Switch character and active level theme."""
+        """Switch playable character theme (persists across all 4 levels)."""
         self.theme_idx = theme_idx
         self.theme = get_theme(theme_idx)
         self.player.set_theme(self.theme)
@@ -78,11 +106,12 @@ class Game:
             self.scenery.append(Scenery(self.theme))
 
     def maybe_spawn_flier(self):
-        if self.score < 80 or self.speed < 3.4:
+        lvl = self.level
+        if self.score < lvl.get("flier_min_score", 80) or self.speed < lvl.get("flier_min_speed", 3.4):
             return
-        if len(self.fliers) >= 1:
+        if len(self.fliers) >= lvl.get("max_fliers", 1):
             return
-        if random.random() < 0.015:
+        if random.random() < lvl.get("flier_prob", 0.015):
             stand_h = max(26, self.player.current_size()[1])
             low_y = GROUND_Y - stand_h
             high_y = GROUND_Y - 48
@@ -90,7 +119,9 @@ class Game:
             self.fliers.append(Flier(self.theme, y_level))
 
     def compute_gap(self):
-        base = max(MIN_GAP, int((MIN_GAP + 24) * GAP_COEFF + self.speed * 14))
+        min_gap = self.level.get("min_gap", MIN_GAP)
+        gap_coeff = self.level.get("gap_coeff", GAP_COEFF)
+        base = max(min_gap, int((min_gap + 24) * gap_coeff + self.speed * 14))
         jitter = random.randint(-10, 18)
         return max(28, base + jitter)
 
@@ -99,8 +130,10 @@ class Game:
             return
 
         # Auto speed-up with distance
-        if self.speed < SPEED_MAX:
-            self.speed += ACCELERATION
+        speed_max = self.level.get("speed_max", SPEED_MAX)
+        accel = self.level.get("acceleration", ACCELERATION)
+        if self.speed < speed_max:
+            self.speed += accel
 
         # Distance & score
         self.distance += self.speed
@@ -111,8 +144,11 @@ class Game:
                 self.achievement_next += ACHIEVEMENT_EVERY
                 beep(900, 30)
 
-            # Day/night swap every 100 points
-            if self.score >= self.next_theme_swap:
+            # Seamless level progression (every 100 points by default)
+            target_idx = get_level_index_for_score(self.score)
+            if target_idx > self.level_idx:
+                self._apply_level(target_idx)
+            elif self.level.get("night_mode", "cycle") == "cycle" and self.score >= self.next_theme_swap:
                 self.night = not self.night
                 self.next_theme_swap += 100
 
@@ -124,16 +160,20 @@ class Game:
             ob.update(self.speed)
         self.obstacles = [o for o in self.obstacles if not o.remove]
 
+        spawn_prob = self.level.get("spawn_prob", SPAWN_PROB)
         need = (len(self.obstacles) == 0) or \
                (self.obstacles[-1].x + self.obstacles[-1].w + self.compute_gap() < SCREEN_W)
-        if need and random.random() < SPAWN_PROB:
+        if need and random.random() < spawn_prob:
+            thin_prob = self.level.get("thin_prob", 0.15)
+            small_prob = self.level.get("small_prob", 0.60)
+            max_cluster = max(1, int(self.level.get("max_cluster", 3)))
             r = random.random()
-            if r < 0.15:
+            if r < thin_prob:
                 self.obstacles.append(Obstacle(self.theme, small=True, multi=1, thin=True))
-            elif r < 0.6:
-                self.obstacles.append(Obstacle(self.theme, small=True, multi=random.randint(1, 3)))
+            elif r < small_prob:
+                self.obstacles.append(Obstacle(self.theme, small=True, multi=random.randint(1, max_cluster)))
             else:
-                self.obstacles.append(Obstacle(self.theme, small=False, multi=random.randint(1, 3)))
+                self.obstacles.append(Obstacle(self.theme, small=False, multi=random.randint(1, max_cluster)))
 
         # Scenery (Clouds / Ambient)
         for sc in self.scenery:
@@ -227,14 +267,14 @@ while True:
             screen_state = STATE_PLAYING
             prev_jump = False
 
-        # B = Open 5-Character Select Menu
+        # B = Open Character Select Menu
         elif btn_just_pressed(engine_io.B):
             screen_state = STATE_CHAR_SELECT
             char_select_ticks = 0
 
         ui.draw_title_screen(display, game.hiscore, title_ticks, game.theme)
 
-    # --- STATE 2: 5-CHARACTER SELECT MENU ---
+    # --- STATE 2: CHARACTER SELECT MENU ---
     elif screen_state == STATE_CHAR_SELECT:
         char_select_ticks += 1
 

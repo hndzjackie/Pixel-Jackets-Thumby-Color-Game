@@ -1,0 +1,178 @@
+# levels.py
+# 4-Level Progression Registry & Team Ownership Scaffold.
+#
+# ARCHITECTURE NOTE:
+# - Character Themes (themes/) control VISUALS (runner sprites, backgrounds, obstacles, palettes).
+#   Once a player selects a character (e.g. Groot), that character theme stays active across ALL 4 levels.
+# - Levels (this file) control STAGE PROGRESSION every 100 points (speed, gaps, day/night, spawn rates).
+#
+# TEAM LEVEL OWNERSHIP:
+#   Level 1 (Score   0 -  99): Bon    -> Edit LEVEL_1_BON
+#   Level 2 (Score 100 - 199): Jackie -> Edit LEVEL_2_JACKIE
+#   Level 3 (Score 200 - 299): Nick   -> Edit LEVEL_3_NICK
+#   Level 4 (Score 300+ Endl): Kerry  -> Edit LEVEL_4_KERRY
+#
+# STARTER DEFAULTS:
+# All 4 levels start initialized to the exact baseline values from RexyRunner.py / common.py
+# so the game plays identically out of the box even before each teammate customizes their level.
+#
+# CUSTOMIZABLE KEYS PER LEVEL:
+#   "night_mode"      : "day" (force day), "night" (force night), or "cycle" (toggle every 100 pts)
+#   "speed_start"     : Minimum speed when entering this level (speed never drops below current speed)
+#   "speed_max"       : Maximum top speed cap while in this level
+#   "acceleration"    : Per-frame speed increase while below speed_max
+#   "min_gap"         : Base minimum pixel gap between ground obstacles
+#   "gap_coeff"       : Multiplier scaling obstacle gap spacing
+#   "spawn_prob"      : Per-frame probability of spawning a ground obstacle once gap is cleared
+#   "thin_prob"       : Probability (0.0 - 1.0) that a ground obstacle is a thin single hazard
+#   "small_prob"      : Cumulative probability threshold (thin_prob .. small_prob) for small hazards
+#   "max_cluster"     : Maximum obstacle cluster size (1, 2, or 3)
+#   "flier_min_score" : Minimum score required before aerial fliers can spawn
+#   "flier_min_speed" : Minimum run speed required before aerial fliers can spawn
+#   "flier_prob"      : Per-frame probability of spawning an aerial flier
+#   "max_fliers"      : Maximum number of aerial fliers allowed on screen at once
+
+from common import (
+    SPEED_START,
+    SPEED_MAX,
+    ACCELERATION,
+    MIN_GAP,
+    GAP_COEFF,
+    SPAWN_PROB,
+)
+
+
+# ==============================================================================
+# LEVEL 1 (Score 0 - 99) — Owner: BON
+# TODO (BON): Customize Level 1 tuning values below!
+# ==============================================================================
+LEVEL_1_BON = {
+    "id": 1,
+    "name": "LEVEL 1",
+    "owner": "BON",
+    "start_score": 0,                 # Score 0 - 99
+    "night_mode": "day",              # Matches current 0-99 day state
+    "speed_start": SPEED_START,       # 2.8 (from common.py)
+    "speed_max": SPEED_MAX,           # 6.5 (from common.py)
+    "acceleration": ACCELERATION,     # 0.0018 (from common.py)
+    "min_gap": MIN_GAP,               # 44 (from common.py)
+    "gap_coeff": GAP_COEFF,           # 0.65 (from common.py)
+    "spawn_prob": SPAWN_PROB,         # 0.04 (from common.py)
+    "thin_prob": 0.15,                # Current RexyRunner.py default
+    "small_prob": 0.60,               # Current RexyRunner.py default
+    "max_cluster": 3,                 # Current RexyRunner.py default (1..3)
+    "flier_min_score": 80,            # Current RexyRunner.py default
+    "flier_min_speed": 3.4,           # Current RexyRunner.py default
+    "flier_prob": 0.015,              # Current RexyRunner.py default
+    "max_fliers": 1,                  # Current RexyRunner.py default
+}
+
+
+# ==============================================================================
+# LEVEL 2 (Score 100 - 199) — Owner: JACKIE
+# TODO (JACKIE): Customize Level 2 tuning values below!
+# ==============================================================================
+LEVEL_2_JACKIE = {
+    "id": 2,
+    "name": "LEVEL 2",
+    "owner": "JACKIE",
+    "start_score": 100,               # Score 100 - 199
+    "night_mode": "night",            # Matches current 100-199 night swap
+    "speed_start": SPEED_START,       # 2.8 (from common.py)
+    "speed_max": SPEED_MAX,           # 6.5 (from common.py)
+    "acceleration": ACCELERATION,     # 0.0018 (from common.py)
+    "min_gap": MIN_GAP,               # 44 (from common.py)
+    "gap_coeff": GAP_COEFF,           # 0.65 (from common.py)
+    "spawn_prob": SPAWN_PROB,         # 0.04 (from common.py)
+    "thin_prob": 0.15,                # Current RexyRunner.py default
+    "small_prob": 0.60,               # Current RexyRunner.py default
+    "max_cluster": 3,                 # Current RexyRunner.py default (1..3)
+    "flier_min_score": 80,            # Current RexyRunner.py default
+    "flier_min_speed": 3.4,           # Current RexyRunner.py default
+    "flier_prob": 0.015,              # Current RexyRunner.py default
+    "max_fliers": 1,                  # Current RexyRunner.py default
+}
+
+
+# ==============================================================================
+# LEVEL 3 (Score 200 - 299) — Owner: NICK
+# TODO (NICK): Customize Level 3 tuning values below!
+# ==============================================================================
+LEVEL_3_NICK = {
+    "id": 3,
+    "name": "LEVEL 3",
+    "owner": "NICK",
+    "start_score": 200,               # Score 200 - 299
+    "night_mode": "day",              # Matches current 200-299 day swap
+    "speed_start": SPEED_START,       # 2.8 (from common.py)
+    "speed_max": SPEED_MAX,           # 6.5 (from common.py)
+    "acceleration": ACCELERATION,     # 0.0018 (from common.py)
+    "min_gap": MIN_GAP,               # 44 (from common.py)
+    "gap_coeff": GAP_COEFF,           # 0.65 (from common.py)
+    "spawn_prob": SPAWN_PROB,         # 0.04 (from common.py)
+    "thin_prob": 0.15,                # Current RexyRunner.py default
+    "small_prob": 0.60,               # Current RexyRunner.py default
+    "max_cluster": 3,                 # Current RexyRunner.py default (1..3)
+    "flier_min_score": 80,            # Current RexyRunner.py default
+    "flier_min_speed": 3.4,           # Current RexyRunner.py default
+    "flier_prob": 0.015,              # Current RexyRunner.py default
+    "max_fliers": 1,                  # Current RexyRunner.py default
+}
+
+
+# ==============================================================================
+# LEVEL 4 (Score 300+ Endless) — Owner: KERRY
+# TODO (KERRY): Customize Level 4 endless tuning values below!
+# ==============================================================================
+LEVEL_4_KERRY = {
+    "id": 4,
+    "name": "LEVEL 4",
+    "owner": "KERRY",
+    "start_score": 300,               # Score 300+ (Endless)
+    "night_mode": "cycle",            # Swaps day/night at 300 and every 100 pts after
+    "speed_start": SPEED_START,       # 2.8 (from common.py)
+    "speed_max": SPEED_MAX,           # 6.5 (from common.py)
+    "acceleration": ACCELERATION,     # 0.0018 (from common.py)
+    "min_gap": MIN_GAP,               # 44 (from common.py)
+    "gap_coeff": GAP_COEFF,           # 0.65 (from common.py)
+    "spawn_prob": SPAWN_PROB,         # 0.04 (from common.py)
+    "thin_prob": 0.15,                # Current RexyRunner.py default
+    "small_prob": 0.60,               # Current RexyRunner.py default
+    "max_cluster": 3,                 # Current RexyRunner.py default (1..3)
+    "flier_min_score": 80,            # Current RexyRunner.py default
+    "flier_min_speed": 3.4,           # Current RexyRunner.py default
+    "flier_prob": 0.015,              # Current RexyRunner.py default
+    "max_fliers": 1,                  # Current RexyRunner.py default
+}
+
+
+# ==============================================================================
+# Shared Level Registry & Lookup Helpers
+# ==============================================================================
+ALL_LEVELS = [
+    LEVEL_1_BON,
+    LEVEL_2_JACKIE,
+    LEVEL_3_NICK,
+    LEVEL_4_KERRY,
+]
+
+
+def get_level(index):
+    """Retrieve level dictionary by index, safely clamped to valid range."""
+    if not ALL_LEVELS:
+        return LEVEL_1_BON
+    idx = max(0, min(len(ALL_LEVELS) - 1, int(index)))
+    return ALL_LEVELS[idx]
+
+
+def get_level_count():
+    return len(ALL_LEVELS)
+
+
+def get_level_index_for_score(score):
+    """Return the active level index (0..3) for the given score."""
+    active_idx = 0
+    for idx, lvl in enumerate(ALL_LEVELS):
+        if score >= lvl.get("start_score", idx * 100):
+            active_idx = idx
+    return active_idx
