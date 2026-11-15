@@ -18,23 +18,23 @@ from rgb_movement import (
 # -------------------------------
 # Use make_color(r, g, b) where r, g, b are floats between 0.0 and 1.0.
 DAY_PALETTE = {
-    "bg":       make_color(0.11, 0.34, 0.20),   # Sky color - RGB(93, 138, 166)
-    "fg":       make_color(0.10, 0.15, 0.25),   # HUD & text color - RGB()
-    "player":   make_color(0.95, 0.50, 0.10),   # Bear fur color - RGB(150, 96, 50)
-    "obstacle": make_color(0.30, 0.55, 0.85),   # Ground hazards - RGB(124, 80, 42)
-    "flier":    make_color(0.85, 0.25, 0.20),   # Flying hazard - RGB()
-    "scenery":  make_color(1.00, 1.00, 1.00),   # Trees / background scenery - RGB(55, 43, 35)
-    "ground":   make_color(0.60, 0.75, 0.85),   # Grass - RGB(100, 131, 81)
+    "bg":       make_color(0.3647, 0.5412, 0.6510),   # Sky color - RGB(93, 138, 166)
+    "fg":       make_color(0.080, 0.120, 0.180),      # HUD & text color - RGB(20, 31, 46)
+    "player":   make_color(0.5882, 0.3765, 0.1961),   # Bear fur color - RGB(150, 96, 50)
+    "obstacle": make_color(0.4863, 0.3137, 0.1647),   # Ground hazards - RGB(124, 80, 42)
+    "flier":    make_color(0.85, 0.25, 0.20),         # Flying hazard - RGB()
+    "scenery":  make_color(0.2157, 0.1686, 0.1373),   # Trees / background scenery - RGB(55, 43, 35)
+    "ground":   make_color(0.3922, 0.5137, 0.3176),   # Grass - RGB(100, 131, 81)
 }
 
 NIGHT_PALETTE = {
-    "bg":       make_color(0.04, 0.08, 0.18),   # Sky color - RGB(14, 15, 49)
-    "fg":       make_color(1.00, 1.00, 1.00),   # HUD & text color - RGB()
-    "player":   make_color(1.00, 0.70, 0.20),   # Bear fur color - RGB(150, 96, 50)
-    "obstacle": make_color(0.40, 0.75, 0.95),   # Ground hazards - RGB(124, 80, 42)
-    "flier":    make_color(1.00, 0.40, 0.35),   # Flying hazard - RGB()
-    "scenery":  make_color(0.25, 0.35, 0.55),   # Trees / background scenery - RGB(37, 27, 23)
-    "ground":   make_color(0.30, 0.40, 0.55),   # Grass - RGB(15, 24, 12)
+    "bg":       make_color(0.0549, 0.0588, 0.1922),   # Sky color - RGB(14, 15, 49)
+    "fg":       make_color(0.960, 0.900, 0.550),      # HUD & text color - RGB(245, 230, 140)
+    "player":   make_color(0.5882, 0.3765, 0.1961),   # Bear fur color - RGB(150, 96, 50)
+    "obstacle": make_color(0.4863, 0.3137, 0.1647),   # Ground hazards - RGB(124, 80, 42)
+    "flier":    make_color(1.00, 0.40, 0.35),         # Flying hazard - RGB()
+    "scenery":  make_color(0.145, 0.106, 0.090),      # Trees / background scenery - RGB(37, 27, 23)
+    "ground":   make_color(0.059, 0.094, 0.047),      # Grass - RGB(15, 24, 12)
 }
 
 # -------------------------------
