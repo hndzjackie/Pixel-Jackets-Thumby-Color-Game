@@ -1,5 +1,5 @@
 # tools/convert_assets.py
-# Generic utility to convert character PNGs in "sprite sheets/" into:
+# Generic utility to convert character PNGs in "sprite_sheets/" into:
 # 1. Multi-color character sprite matrices + RGB565 color map for themes/theme_<character>.py
 # 2. Compact RLE 128x128 background binaries (*_bg_day.bin, *_bg_night.bin)
 #
@@ -9,6 +9,7 @@
 
 import os
 import sys
+from pathlib import Path
 
 try:
     from PIL import Image  # type: ignore
@@ -67,21 +68,46 @@ def convert_bg_to_rle_bin(png_path, bin_path):
 
 def convert_character_sprites(char_name, sprite_paths):
     if Image is None:
-        raise RuntimeError("Pillow is required to run convert_assets.py (pip install Pillow)")
+        raise RuntimeError("Pillow is required to run convert_assets.py (pip install -r requirements.txt)")
     palette = {}
     palette_order = []
     results = {}
 
     for name, path in sprite_paths.items():
+        # Check if the image path exists and ignore if not
         if not os.path.exists(path):
+            print(f"{path} does not exist")
             continue
-        im = Image.open(path).convert("RGBA")
-        w, h = im.size
+
+        # Get the original image from the folder
+        img = Image.open(path).convert("RGBA")
+        
+        # Ignore grey and white colors in background
+        ignored_colors = {
+            (230, 230, 230),  # grey
+            (255, 255, 255),  # white
+        }
+        new_data = [
+            (r,g,b,0) if (r,g,b) in ignored_colors else (r,g,b,a)
+            for (r,g,b,a) in img.get_flattened_data()
+        ]
+        img.putdata(new_data)
+
+        # Uncomment following line for debugging
+        # img.show()
+        
+        # Resize the image to 25x16 pixels
+        resized_img = img.resize((25,16), Image.NEAREST).convert("RGBA")
+        
+        # Get image size
+        w, h = resized_img.size
+
+        # Get color of each pixel
         rows = []
         for y in range(h):
             row_str = []
             for x in range(w):
-                r, g, b, a = im.getpixel((x, y))
+                r, g, b, a = resized_img.getpixel((x, y))
                 if a < 128:
                     row_str.append("0")
                 else:
@@ -95,36 +121,62 @@ def convert_character_sprites(char_name, sprite_paths):
         results[name] = rows
 
     upper_name = char_name.upper()
-    print(f"\n{upper_name}_SPRITE_COLORS = {{")
-    for key in palette_order:
-        ch, r, g, b = palette[key]
-        print(f'    "{ch}": make_color({r/255.0:.3f}, {g/255.0:.3f}, {b/255.0:.3f}),  # RGB({r}, {g}, {b})')
-    print("}\n")
 
-    for name, rows in results.items():
-        print(f"{name} = register_multicolor_sprite([")
-        for row in rows:
-            print(f'    "{row}",')
-        print(f"], {upper_name}_SPRITE_COLORS)\n")
+    # Save theme to file
+    movement_rgb_file = Path("themes") / char_name / f"rgb_movement.py"
+    with movement_rgb_file.open("w") as file:
+        # Import necessary files
+        file.write("from common import make_color, register_multicolor_sprite\n\n")
+
+        # Save the sprite colors for the character
+        print(f"Saving {char_name} sprite colors to {movement_rgb_file}")
+        file.write(f"\n{upper_name}_SPRITE_COLORS = {{\n")
+        for key in palette_order:
+            ch, r, g, b = palette[key]
+            file.write(f'    "{ch}": make_color({r/255.0:.3f}, {g/255.0:.3f}, {b/255.0:.3f}),  # RGB({r}, {g}, {b})\n')
+        file.write("}\n\n")
+
+        # Save the pixel colors for the character's movement
+        print(f"Saving {char_name} movement pixels to {movement_rgb_file}")
+        for name, rows in results.items():
+            png_name = name.replace(f'{upper_name}_','').lower()
+            file.write(f"# sprite_sheets/{char_name}/{png_name}.png\n")
+            file.write(f"{name} = register_multicolor_sprite([\n")
+            for row in rows:
+                file.write(f'    "{row}",\n')
+            file.write(f"], {upper_name}_SPRITE_COLORS)\n\n")   
 
 
 def main():
     char_name = sys.argv[1].lower() if len(sys.argv) > 1 else "groot"
-    base_dir = "sprite sheets"
-    if not os.path.isdir(base_dir):
+    base_dir = Path("sprite_sheets")
+    if not base_dir.exists():
         print(f"Directory not found: {base_dir}")
         sys.exit(1)
+    
+    # sprite_sheets/<character_name>
+    char_dir = base_dir / char_name
+    if not char_dir.exists():
+        char_dir.mkdir()
 
     for mode in ("day", "night"):
-        bg_png = os.path.join(base_dir, f"{char_name}_bg_{mode}.png")
-        bg_bin = os.path.join(base_dir, f"{char_name}_bg_{mode}.bin")
-        if os.path.exists(bg_png):
+        bg_png = char_dir / f"bg_{mode}.png"
+        bg_bin = char_dir / f"bg_{mode}.bin"
+        if bg_png.exists():
             convert_bg_to_rle_bin(bg_png, bg_bin)
+    
+    # Make character sprite colors & movement sprites with applicable colors
+    # based on PNGs
+    file_names = []
+    for root, folders, files in os.walk(char_dir):
+        for file in files:
+            # Ignore background and all_movement files
+            if "bg_" not in file and "all_movement" not in file:
+                file_names.append(Path(file))
 
     convert_character_sprites(char_name, {
-        "RUNNER_STAND": os.path.join(base_dir, f"{char_name}_stand.png"),
-        "RUNNER_RUN_2": os.path.join(base_dir, f"{char_name}_run.png"),
-        "RUNNER_DUCK_1": os.path.join(base_dir, f"{char_name}_crouch.png"),
+        f"{char_name.upper()}_{file.stem.upper()}": char_dir / file
+        for file in file_names
     })
 
 
