@@ -2,15 +2,17 @@
 # Kerry's Character Theme: Bear
 
 from common import make_color, register_multicolor_sprite
-from themes.theme_rexy import THEME as REXY_THEME
+from themes.rexy.theme import THEME as REXY_THEME
 from rgb_movement import (
     BEAR_SPRITE_COLORS,
     BEAR_STAND,
     BEAR_RUN_1,
     BEAR_RUN_2,
     BEAR_RUN_3,
-    BEAR_DUCK_1,
+    BEAR_CROUCH,
     BEAR_CRASH,
+    BEAR_OBS_GROUND,
+    BEAR_JUMP,
 )
 
 # -------------------------------
@@ -83,7 +85,7 @@ THEME = {
     "player": {
         "stand": BEAR_STAND,
         "run": [BEAR_RUN_1, BEAR_RUN_2, BEAR_RUN_3],
-        "duck": [BEAR_DUCK_1],
+        "duck": [BEAR_CROUCH],
         "crash": BEAR_CRASH,
     },
     "obstacles": OBSTACLES,

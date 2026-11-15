@@ -41,23 +41,16 @@ Pixel-Jackets-Thumby-Color-Game/
 
 When building your selectable character (e.g. Jackie's Groot, Buzz, Bear, etc.):
 
-1. **Duplicate [`themes/theme_template.py`](themes/theme_template.py)**:
-   - Name it after your character: e.g. `themes/theme_groot.py` (or `theme_buzz.py`).
-   - Give it a name (`"name": "GROOT"`), author (`"author": "JACKIE"`), and customize your colors, sprites, and optional `bg_files`.
+1. **Create character folder under the themes folder**
+   - Name it after your character: `themes/groot/`
 
-2. **Add it to [`themes/__init__.py`](themes/__init__.py)**:
-   ```python
-   from themes.theme_rexy import THEME as THEME_REXY
-   from themes.theme_groot import THEME as THEME_GROOT  # <-- 1. Import your file
+2. **Duplicate [`themes/theme_template.py`](themes/theme_template.py) into themes/<character_name>**:
+   - Name it `theme.py`
+   - Give it a name in the `THEME` dictionary. For example, (`"name": "GROOT"`), author (`"author": "JACKIE"`).
 
-   ALL_THEMES = [
-       THEME_REXY,
-       THEME_GROOT,  # <-- 2. Add it here!
-   ]
-   ```
-
-3. **Get pixel values based on movement images**
-    - Save ``png``s of each type of movement: stand, jump, run, crouch, and crash as ``sprite_sheets/<character_name>/<movement>.png``
+3. **Customize your colors, sprites, and optional `bg_files`**
+    - Save ``png``s of each type of movement: stand, jump, run, crouch, and crash in ``sprite_sheets/<character_name>/<movement>.png``.
+      For example, ``sprite_sheets/bear/stand.png``
     - Set up your virtual environment and install dependencies:
       ```
       python -m venv .venv
@@ -65,6 +58,35 @@ When building your selectable character (e.g. Jackie's Groot, Buzz, Bear, etc.):
       python -m pip install -r requirements.txt
       ```
    - Run ``python tools/convert_assets.py <character_name>``
+     The script does the following:
+       - Reads all PNGs in the `sprite_sheets/<char_name>` folder, ignoring `bg` and `all_movement`
+         files.
+       - Removes grey and white colors from the picture (this may need to be adjusted depending on
+         your character)
+       - Resizes the PNGs to 25x16 pixels
+       - Creates a file named `rgb_movement.py` in the `themes/<char_name>/` folder containing your
+         variables with your character's sprite colors (`BEAR_SPRITE_COLORS`) and multicolor sprite
+         for each movement (`BEAR_STAND`, etc.)
+       - Import variables into `themes/<char_name>/theme.py`:
+         ```
+         from rgb_movement import (
+            BEAR_SPRITE_COLORS,
+            BEAR_STAND,
+            BEAR_RUN_1,
+            ...
+         )
+         ```
+
+4. **Add it to [`themes/__init__.py`](themes/__init__.py)**:
+   ```python
+   from themes.rexy.theme import THEME as THEME_REXY
+   from themes.groot.theme import THEME as THEME_GROOT  # <-- 1. Import your file
+
+   ALL_THEMES = [
+       THEME_REXY,
+       THEME_GROOT,  # <-- 2. Add it here!
+   ]
+   ```
 
 **The Character Select menu automatically detects new characters** and expands (`< 1/2 >`, `< 1/3 >`, `< 1/4 >`). Once selected, your character is used across all 4 levels.
 

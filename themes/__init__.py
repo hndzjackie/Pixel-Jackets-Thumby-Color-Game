@@ -7,7 +7,7 @@
 # 1. Copy `theme_template.py` to `theme_<your_character>.py`
 # 2. Import it here and add it to ALL_THEMES!
 
-from themes.theme_rexy import THEME as THEME_REXY
+from themes.rexy.theme import THEME as THEME_REXY
 from themes.groot.theme import THEME as THEME_GROOT
 from themes.bear.theme import THEME as THEME_BEAR
 from common import compile_spans, SPRITE_SCALE, _SPAN_CACHE
