@@ -3,9 +3,9 @@
 #
 # HOW TO CREATE A CHARACTER THEME:
 # 1. Duplicate this file into your new theme file:
-#       e.g. themes/theme_groot.py  (Jackie's dog)
-#       e.g. themes/theme_buzz.py   (GT Yellow Jacket)
-#       e.g. themes/theme_penguin.py (Bon's animal)
+#       e.g. themes/groot/theme.py  (Jackie's dog)
+#       e.g. themes/buzz/theme.py   (GT Yellow Jacket)
+#       e.g. themes/penguin/theme.py (Bon's animal)
 # 2. Open themes/__init__.py and add your new theme to ALL_THEMES:
 #       from themes.theme_groot import THEME as THEME_GROOT
 #       ALL_THEMES = [THEME_REXY, THEME_GROOT]
@@ -13,7 +13,7 @@
 # THAT'S IT! The game will automatically show your character in the menu!
 
 from common import make_color
-from themes.theme_rexy import THEME as REXY_THEME
+from themes.rexy.theme import THEME as REXY_THEME
 
 # -------------------------------
 # 1. Custom Day & Night Palettes

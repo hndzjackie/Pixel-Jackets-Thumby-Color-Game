@@ -30,10 +30,10 @@ Pixel-Jackets-Thumby-Color-Game/
 
 | Level | Score Range | Member | Level Section ([`levels.py`](levels.py)) | Character Theme (`themes/`) | Engine Module |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Level 1** | `0 – 99` | **Bon** | `LEVEL_1_BON` | `themes/theme_<bon>.py` | [`obstacles.py`](obstacles.py): Spawner, scenery, fliers, ground, collision |
-| **Level 2** | `100 – 199` | **Jackie** | `LEVEL_2_JACKIE` | [`themes/theme_groot.py`](themes/theme_groot.py) (`GROOT`) | [`ui.py`](ui.py): Title screen, character carousel, HUD, Game Over |
-| **Level 3** | `200 – 299` | **Nick** | `LEVEL_3_NICK` | `themes/theme_<nick>.py` | [`player.py`](player.py): Runner physics, variable jump, ducking, hitbox |
-| **Level 4** | `300+` (Endless) | **Kerry** | `LEVEL_4_KERRY` | `themes/theme_<kerry>.py` | [`RexyRunner.py`](RexyRunner.py): Game coordinator, state machine, hiscore |
+| **Level 1** | `0 – 99` | **Bon** | `LEVEL_1_BON` | `themes/penguin/theme.py` | [`obstacles.py`](obstacles.py): Spawner, scenery, fliers, ground, collision |
+| **Level 2** | `100 – 199` | **Jackie** | `LEVEL_2_JACKIE` | [`themes/groot/theme.py`](themes/theme_groot.py) (`GROOT`) | [`ui.py`](ui.py): Title screen, character carousel, HUD, Game Over |
+| **Level 3** | `200 – 299` | **Nick** | `LEVEL_3_NICK` | `themes/chicken/theme.py` | [`player.py`](player.py): Runner physics, variable jump, ducking, hitbox |
+| **Level 4** | `300+` (Endless) | **Kerry** | `LEVEL_4_KERRY` | `themes/bear/theme.py` | [`RexyRunner.py`](RexyRunner.py): Game coordinator, state machine, hiscore |
 
 ---
 
@@ -41,14 +41,46 @@ Pixel-Jackets-Thumby-Color-Game/
 
 When building your selectable character (e.g. Jackie's Groot, Buzz, Bear, etc.):
 
-1. **Duplicate [`themes/theme_template.py`](themes/theme_template.py)**:
-   - Name it after your character: e.g. `themes/theme_groot.py` (or `theme_buzz.py`).
-   - Give it a name (`"name": "GROOT"`), author (`"author": "JACKIE"`), and customize your colors, sprites, and optional `bg_files`.
+1. **Create character folder under the themes folder**
+   - Name it after your character: `themes/groot/`
 
-2. **Add it to [`themes/__init__.py`](themes/__init__.py)**:
+2. **Duplicate [`themes/theme_template.py`](themes/theme_template.py) into themes/<character_name>**:
+   - Name it `theme.py`
+   - Give it a name in the `THEME` dictionary. For example, (`"name": "GROOT"`), author (`"author": "JACKIE"`).
+
+3. **Customize your colors, sprites, and optional `bg_files`**
+    - Save ``png``s of each type of movement: stand, jump, run, crouch, and crash in ``sprite_sheets/<character_name>/<movement>.png``.
+      For example, ``sprite_sheets/bear/stand.png``
+    - Set up your virtual environment and install dependencies:
+      ```
+      python -m venv .venv
+      .venv/bin/activate or .venv\Scripts\activate.bat
+      python -m pip install -r requirements.txt
+      ```
+   - Run ``python tools/convert_assets.py <character_name>``
+     The script does the following:
+       - Reads all PNGs in the `sprite_sheets/<char_name>` folder, ignoring `bg` and `all_movement`
+         files.
+       - Removes grey and white colors from the picture (this may need to be adjusted depending on
+         your character)
+       - Resizes the PNGs to 25x16 pixels
+       - Creates a file named `rgb_movement.py` in the `themes/<char_name>/` folder containing your
+         variables with your character's sprite colors (`BEAR_SPRITE_COLORS`) and multicolor sprite
+         for each movement (`BEAR_STAND`, etc.)
+       - Import variables into `themes/<char_name>/theme.py`:
+         ```
+         from rgb_movement import (
+            BEAR_SPRITE_COLORS,
+            BEAR_STAND,
+            BEAR_RUN_1,
+            ...
+         )
+         ```
+
+4. **Add it to [`themes/__init__.py`](themes/__init__.py)**:
    ```python
-   from themes.theme_rexy import THEME as THEME_REXY
-   from themes.theme_groot import THEME as THEME_GROOT  # <-- 1. Import your file
+   from themes.rexy.theme import THEME as THEME_REXY
+   from themes.groot.theme import THEME as THEME_GROOT  # <-- 1. Import your file
 
    ALL_THEMES = [
        THEME_REXY,

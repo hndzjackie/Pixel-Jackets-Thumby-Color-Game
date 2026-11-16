@@ -7,20 +7,22 @@
 # 1. Copy `theme_template.py` to `theme_<your_character>.py`
 # 2. Import it here and add it to ALL_THEMES!
 
-from themes.theme_rexy import THEME as THEME_REXY
-from themes.theme_groot import THEME as THEME_GROOT
+from themes.rexy.theme import THEME as THEME_REXY
+from themes.groot.theme import THEME as THEME_GROOT
+from themes.bear.theme import THEME as THEME_BEAR
 from common import compile_spans, SPRITE_SCALE, _SPAN_CACHE
 
 # Active selectable character themes (4 teammate character slots):
-# - Bon:    themes/theme_<bon>.py
-# - Jackie: themes/theme_groot.py (THEME_GROOT)
-# - Nick:   themes/theme_<nick>.py
-# - Kerry:  themes/theme_<kerry>.py
+# - Bon:    themes/penguin/theme.py (THEME_PENGUIN)
+# - Jackie: themes/groot/theme.py   (THEME_GROOT)
+# - Nick:   themes/chicken/theme.py (THEME_CHICKEN)
+# - Kerry:  themes/bear/theme.py    (THEME_BEAR)
 # Note: THEME_REXY serves as the base starter character and shared sprite fallback
 # until all 4 teammate characters are added.
 ALL_THEMES = [
     THEME_REXY,   # Base starter / fallback character (Rexy)
     THEME_GROOT,  # Jackie's character: Groot
+    THEME_BEAR,   # Kerry's character: Bear
 ]
 
 def get_theme(index):
