@@ -2,7 +2,7 @@
 # Jackie's Character Theme: Groot (25x16 Multi-Color Sprites & 128x128 Day/Night Backgrounds)
 
 from common import make_color, register_multicolor_sprite
-from themes.theme_rexy import THEME as REXY_THEME
+from themes.rexy.theme import THEME as REXY_THEME
 
 # -------------------------------
 # Custom Day & Night Palettes

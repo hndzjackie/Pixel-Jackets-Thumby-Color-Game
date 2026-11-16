@@ -3,7 +3,7 @@
 
 from common import make_color, register_multicolor_sprite
 from themes.rexy.theme import THEME as REXY_THEME
-from rgb_movement import (
+from themes.bear.rgb_movement import (
     BEAR_SPRITE_COLORS,
     BEAR_STAND,
     BEAR_RUN_1,

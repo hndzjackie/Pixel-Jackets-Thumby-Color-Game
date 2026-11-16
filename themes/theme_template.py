@@ -7,7 +7,7 @@
 #       e.g. themes/buzz/theme.py   (GT Yellow Jacket)
 #       e.g. themes/penguin/theme.py (Bon's animal)
 # 2. Open themes/__init__.py and add your new theme to ALL_THEMES:
-#       from themes.theme_groot import THEME as THEME_GROOT
+#       from themes.groot.theme import THEME as THEME_GROOT
 #       ALL_THEMES = [THEME_REXY, THEME_GROOT]
 #
 # THAT'S IT! The game will automatically show your character in the menu!

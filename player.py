@@ -37,16 +37,14 @@ class Player:
         if self.crashed:
             return self.crash_rows
 
-        idx = (self.tick // 5) % len(self.run_frames)
-
         if self.jumping:
             if self.ducking:
-                return self.duck_frames[idx]
+                return self.duck_frames[(self.tick // 5) % len(self.duck_frames)]
             return self.jump_rows
 
         if self.ducking:
-            return self.duck_frames[idx]
-        return self.run_frames[idx]
+            return self.duck_frames[(self.tick // 5) % len(self.duck_frames)]
+        return self.run_frames[(self.tick // 5) % len(self.run_frames)]
 
     def current_size(self):
         return rows_size(self.current_rows())

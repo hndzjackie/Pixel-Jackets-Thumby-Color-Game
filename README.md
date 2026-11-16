@@ -31,18 +31,19 @@ Pixel-Jackets-Thumby-Color-Game/
 | Level | Score Range | Member | Level Section ([`levels.py`](levels.py)) | Character Theme (`themes/`) | Engine Module |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Level 1** | `0 – 99` | **Bon** | `LEVEL_1_BON` | `themes/penguin/theme.py` | [`obstacles.py`](obstacles.py): Spawner, scenery, fliers, ground, collision |
-| **Level 2** | `100 – 199` | **Jackie** | `LEVEL_2_JACKIE` | [`themes/groot/theme.py`](themes/theme_groot.py) (`GROOT`) | [`ui.py`](ui.py): Title screen, character carousel, HUD, Game Over |
+| **Level 2** | `100 – 199` | **Jackie** | `LEVEL_2_JACKIE` | [`themes/groot/theme.py`](themes/groot/theme.py) (`GROOT`) | [`ui.py`](ui.py): Title screen, character carousel, HUD, Game Over |
 | **Level 3** | `200 – 299` | **Nick** | `LEVEL_3_NICK` | `themes/chicken/theme.py` | [`player.py`](player.py): Runner physics, variable jump, ducking, hitbox |
 | **Level 4** | `300+` (Endless) | **Kerry** | `LEVEL_4_KERRY` | `themes/bear/theme.py` | [`RexyRunner.py`](RexyRunner.py): Game coordinator, state machine, hiscore |
 
 ---
 
-## 🎨 How to Create Your Character & Theme (2 Steps)
+## 🎨 How to Create Your Character & Theme (4 Steps)
 
 When building your selectable character (e.g. Jackie's Groot, Buzz, Bear, etc.):
 
 1. **Create character folder under the themes folder**
    - Name it after your character: `themes/groot/`
+   - Add an empty `__init__.py` file inside your character folder (required by MicroPython on the Thumby Color).
 
 2. **Duplicate [`themes/theme_template.py`](themes/theme_template.py) into themes/<character_name>**:
    - Name it `theme.py`
@@ -69,7 +70,7 @@ When building your selectable character (e.g. Jackie's Groot, Buzz, Bear, etc.):
          for each movement (`BEAR_STAND`, etc.)
        - Import variables into `themes/<char_name>/theme.py`:
          ```
-         from rgb_movement import (
+         from themes.bear.rgb_movement import (
             BEAR_SPRITE_COLORS,
             BEAR_STAND,
             BEAR_RUN_1,
