@@ -54,11 +54,26 @@ class Game:
         self.achievement_next = ACHIEVEMENT_EVERY
         self.ground_scroll = 0.0
         self.night = False
+        self.mirror = False
         self.next_theme_swap = 100
 
         self.level_idx = 0
         self.level = get_level(0)
         self._apply_level(0, initial=True)
+
+    def _sync_mirror(self, initial=False):
+        if not self.level.get("mirror", False):
+            new_mirror = False
+        else:
+            min_score = self.level.get("mirror_score", self.level.get("start_score", 0))
+            new_mirror = self.score >= min_score
+
+        if initial:
+            self.mirror = new_mirror
+        elif new_mirror != self.mirror:
+            self.mirror = new_mirror
+            self.obstacles = []
+            self.fliers = []
 
     def _apply_level(self, level_idx, initial=False):
         """Activate level tuning without changing the player's selected character theme."""
@@ -69,6 +84,8 @@ class Game:
             self.speed = start_spd
         else:
             self.speed = max(self.speed, start_spd)
+
+        self._sync_mirror(initial=initial)
 
         night_mode = self.level.get("night_mode", "cycle")
         if night_mode == "night":
@@ -151,6 +168,7 @@ class Game:
             elif self.level.get("night_mode", "cycle") == "cycle" and self.score >= self.next_theme_swap:
                 self.night = not self.night
                 self.next_theme_swap += 100
+            self._sync_mirror()
 
         # Scroll ground
         self.ground_scroll += self.speed
@@ -206,18 +224,22 @@ class Game:
         pal = self.palette
         d.draw_background(self.theme, self.night)
 
-        for sc in self.scenery:
-            sc.draw(d, pal["scenery"])
+        d.mirror = self.mirror
+        try:
+            for sc in self.scenery:
+                sc.draw(d, pal["scenery"])
 
-        draw_ground(d, self.ground_scroll, self.theme.get("ground_tiles", []), pal["ground"])
+            draw_ground(d, self.ground_scroll, self.theme.get("ground_tiles", []), pal["ground"])
 
-        for ob in self.obstacles:
-            ob.draw(d, pal["obstacle"])
+            for ob in self.obstacles:
+                ob.draw(d, pal["obstacle"])
 
-        for f in self.fliers:
-            f.draw(d, pal["flier"])
+            for f in self.fliers:
+                f.draw(d, pal["flier"])
 
-        self.player.draw(d, pal["player"])
+            self.player.draw(d, pal["player"])
+        finally:
+            d.mirror = False
 
         # In-game HUD
         ui.draw_hud(d, self.score, self.hiscore, pal["fg"])

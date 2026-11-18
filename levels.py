@@ -18,6 +18,8 @@
 #
 # CUSTOMIZABLE KEYS PER LEVEL:
 #   "night_mode"      : "day" (force day), "night" (force night), or "cycle" (toggle every 100 pts)
+#   "mirror"          : True to flip gameplay horizontally (run right-to-left), False for normal
+#   "mirror_score"    : Optional score threshold where mirror kicks in within the level
 #   "speed_start"     : Minimum speed when entering this level (speed never drops below current speed)
 #   "speed_max"       : Maximum top speed cap while in this level
 #   "acceleration"    : Per-frame speed increase while below speed_max
@@ -52,6 +54,7 @@ LEVEL_1_BON = {
     "owner": "BON",
     "start_score": 0,                 # Score 0 - 99
     "night_mode": "day",              # Matches current 0-99 day state
+    "mirror": False,                  # Normal left-to-right run
     "speed_start": SPEED_START,       # 2.8 (from common.py)
     "speed_max": SPEED_MAX,           # 6.5 (from common.py)
     "acceleration": ACCELERATION,     # 0.0018 (from common.py)
@@ -70,17 +73,19 @@ LEVEL_1_BON = {
 
 # ==============================================================================
 # LEVEL 2 (Score 100 - 199) — Owner: JACKIE
-# TODO (JACKIE): Customize Level 2 tuning values below!
+# Customized: Dark Mode at 100, then Mirror Mode (run left) kicks in at 130
 # ==============================================================================
 LEVEL_2_JACKIE = {
     "id": 2,
     "name": "LEVEL 2",
     "owner": "JACKIE",
     "start_score": 100,               # Score 100 - 199
-    "night_mode": "night",            # Matches current 100-199 night swap
-    "speed_start": SPEED_START,       # 2.8 (from common.py)
+    "night_mode": "night",            # Dark Mode starts at 100
+    "mirror": True,                   # Mirror Mode: character runs left!
+    "mirror_score": 130,              # Kicks in at 130 (100-129 adjusts to Dark Mode first)
+    "speed_start": SPEED_START,       # 2.8 (keeps cntinuous speed built from Level 1)
     "speed_max": SPEED_MAX,           # 6.5 (from common.py)
-    "acceleration": ACCELERATION,     # 0.0018 (from common.py)
+    "acceleration": ACCELERATION,     # 0.0018 (continuous speed increase)
     "min_gap": MIN_GAP,               # 44 (from common.py)
     "gap_coeff": GAP_COEFF,           # 0.65 (from common.py)
     "spawn_prob": SPAWN_PROB,         # 0.04 (from common.py)
@@ -104,6 +109,7 @@ LEVEL_3_NICK = {
     "owner": "NICK",
     "start_score": 200,               # Score 200 - 299
     "night_mode": "day",              # Matches current 200-299 day swap
+    "mirror": False,                  # Normal left-to-right run
     "speed_start": SPEED_START,       # 2.8 (from common.py)
     "speed_max": SPEED_MAX,           # 6.5 (from common.py)
     "acceleration": ACCELERATION,     # 0.0018 (from common.py)
@@ -130,6 +136,7 @@ LEVEL_4_KERRY = {
     "owner": "KERRY",
     "start_score": 300,               # Score 300+ (Endless)
     "night_mode": "cycle",            # Swaps day/night at 300 and every 100 pts after
+    "mirror": False,                  # Normal left-to-right run
     "speed_start": SPEED_START,       # 2.8 (from common.py)
     "speed_max": SPEED_MAX,           # 6.5 (from common.py)
     "acceleration": ACCELERATION,     # 0.0018 (from common.py)

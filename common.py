@@ -8,6 +8,7 @@ for p in ["/Games/RexyRunner", "."]:
     if p not in sys.path:
         sys.path.append(p)
 
+import gc
 import random
 import framebuf
 
@@ -182,8 +183,12 @@ def draw_rows(d, x, y, rows, color=None, scale=None):
     iy = int(y)
     default_col = color_to_int(color)
     fill_rect = d.canvas.fill_rect
-    for dy, dx, sw, sh, span_col in spans:
-        fill_rect(ix + dx, iy + dy, sw, sh, default_col if span_col is None else span_col)
+    if getattr(d, "mirror", False):
+        for dy, dx, sw, sh, span_col in spans:
+            fill_rect(SCREEN_W - ix - dx - sw, iy + dy, sw, sh, default_col if span_col is None else span_col)
+    else:
+        for dy, dx, sw, sh, span_col in spans:
+            fill_rect(ix + dx, iy + dy, sw, sh, default_col if span_col is None else span_col)
 
 def rows_size(rows, scale=None):
     if not rows:
@@ -262,6 +267,7 @@ class Display128:
         self.buf = bytearray(SCREEN_W * SCREEN_H * 2)
         self.canvas = framebuf.FrameBuffer(self.buf, SCREEN_W, SCREEN_H, framebuf.RGB565)
         self.canvas.fill(color_to_int(COL_BLACK))
+        self.mirror = False
         self._bg_cache_path = None
         self._bg_cache_buf = None
         self._bg_cache_fb = None
@@ -270,6 +276,7 @@ class Display128:
         self.canvas.fill(color_to_int(color))
 
     def _load_rle_bg(self, rel_path):
+        gc.collect()
         for prefix in ("/Games/RexyRunner/", ""):
             try:
                 with open(prefix + rel_path, "rb") as f:
@@ -287,6 +294,7 @@ class Display128:
                     idx += 3
 
                 if self._bg_cache_buf is None:
+                    gc.collect()
                     self._bg_cache_buf = bytearray(SCREEN_W * SCREEN_H * 2)
                     self._bg_cache_fb = framebuf.FrameBuffer(
                         self._bg_cache_buf, SCREEN_W, SCREEN_H, framebuf.RGB565
