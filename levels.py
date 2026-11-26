@@ -100,8 +100,8 @@ LEVEL_2_JACKIE = {
 
 
 # ==============================================================================
-# LEVEL 3 (Score 200 - 299) — Owner: NICK
-# TODO (NICK): Customize Level 3 tuning values below!
+# LEVEL 3 (Score 200 - 299) - Owner: NICK
+# Customized: Keep mirror false to reverse from level 2, adjusted flier min speed and probability for more fliers
 # ==============================================================================
 LEVEL_3_NICK = {
     "id": 3,
@@ -120,8 +120,8 @@ LEVEL_3_NICK = {
     "small_prob": 0.60,               # Current RexyRunner.py default
     "max_cluster": 3,                 # Current RexyRunner.py default (1..3)
     "flier_min_score": 80,            # Current RexyRunner.py default
-    "flier_min_speed": 3.4,           # Current RexyRunner.py default
-    "flier_prob": 0.015,              # Current RexyRunner.py default
+    "flier_min_speed": 4,             # Current RexyRunner.py default
+    "flier_prob": 0.3,                # Current RexyRunner.py default
     "max_fliers": 1,                  # Current RexyRunner.py default
 }
 

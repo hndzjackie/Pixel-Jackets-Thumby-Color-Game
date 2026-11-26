@@ -10,6 +10,7 @@
 from themes.rexy.theme import THEME as THEME_REXY
 from themes.groot.theme import THEME as THEME_GROOT
 from themes.bear.theme import THEME as THEME_BEAR
+from themes.chicken.theme import THEME as THEME_CHICKEN
 from common import compile_spans, SPRITE_SCALE, _SPAN_CACHE
 
 # Active selectable character themes (4 teammate character slots):
@@ -20,9 +21,10 @@ from common import compile_spans, SPRITE_SCALE, _SPAN_CACHE
 # Note: THEME_REXY serves as the base starter character and shared sprite fallback
 # until all 4 teammate characters are added.
 ALL_THEMES = [
-    THEME_REXY,   # Base starter / fallback character (Rexy)
-    THEME_GROOT,  # Jackie's character: Groot
-    THEME_BEAR,   # Kerry's character: Bear
+    THEME_REXY,    # Base starter / fallback character (Rexy)
+    THEME_GROOT,   # Jackie's character: Groot
+    THEME_BEAR,    # Kerry's character: Bear
+    THEME_CHICKEN, # Nick's character: Chicken
 ]
 
 def get_theme(index):
