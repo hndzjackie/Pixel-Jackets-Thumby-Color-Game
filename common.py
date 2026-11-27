@@ -109,15 +109,19 @@ def btn_just_pressed(btn):
 _SPAN_CACHE = {}
 _SPRITE_COLOR_MAP = {}
 _SPRITE_SCALE_MAP = {}
+_COLOR_MAP_CACHE = {}
 
 def register_multicolor_sprite(rows, color_map, scale=None):
     """Register a per-character color map (and optional custom scale) for a sprite."""
     if not rows or not color_map:
         return rows
     rid = id(rows)
-    _SPRITE_COLOR_MAP[rid] = {
-        ch: color_to_int(col) for ch, col in color_map.items()
-    }
+    cid = id(color_map)
+    int_map = _COLOR_MAP_CACHE.get(cid)
+    if int_map is None:
+        int_map = {ch: color_to_int(col) for ch, col in color_map.items()}
+        _COLOR_MAP_CACHE[cid] = int_map
+    _SPRITE_COLOR_MAP[rid] = int_map
     if scale is not None:
         _SPRITE_SCALE_MAP[rid] = float(scale)
     return rows
@@ -269,14 +273,31 @@ class Display128:
         self.canvas.fill(color_to_int(COL_BLACK))
         self.mirror = False
         self._bg_cache_path = None
-        self._bg_cache_buf = None
-        self._bg_cache_fb = None
+        self._bg_cache_valid = False
+        # Pre-allocate the 32 KB background cache buffer at startup while RAM is unfragmented
+        try:
+            self._bg_cache_buf = bytearray(SCREEN_W * SCREEN_H * 2)
+            self._bg_cache_fb = framebuf.FrameBuffer(
+                self._bg_cache_buf, SCREEN_W, SCREEN_H, framebuf.RGB565
+            )
+        except MemoryError:
+            self._bg_cache_buf = None
+            self._bg_cache_fb = None
 
     def fill(self, color):
         self.canvas.fill(color_to_int(color))
 
     def _load_rle_bg(self, rel_path):
         gc.collect()
+        if self._bg_cache_buf is None:
+            try:
+                self._bg_cache_buf = bytearray(SCREEN_W * SCREEN_H * 2)
+                self._bg_cache_fb = framebuf.FrameBuffer(
+                    self._bg_cache_buf, SCREEN_W, SCREEN_H, framebuf.RGB565
+                )
+            except MemoryError:
+                return False
+
         for prefix in ("/Games/RexyRunner/", ""):
             try:
                 with open(prefix + rel_path, "rb") as f:
@@ -293,13 +314,6 @@ class Display128:
                     pal_ints.append(color_to_int(make_color(r, g, b)))
                     idx += 3
 
-                if self._bg_cache_buf is None:
-                    gc.collect()
-                    self._bg_cache_buf = bytearray(SCREEN_W * SCREEN_H * 2)
-                    self._bg_cache_fb = framebuf.FrameBuffer(
-                        self._bg_cache_buf, SCREEN_W, SCREEN_H, framebuf.RGB565
-                    )
-
                 fill_rect = self._bg_cache_fb.fill_rect
                 dlen = len(data)
                 for y in range(SCREEN_H):
@@ -311,7 +325,8 @@ class Display128:
                         fill_rect(x, y, run_len, 1, pal_ints[c_idx])
                         x += run_len
 
-                self._bg_cache_path = rel_path
+                del data
+                gc.collect()
                 return True
             except:
                 pass
@@ -323,9 +338,9 @@ class Display128:
         bg_rel = bg_files.get("night" if is_night else "day") if bg_files else None
         if bg_rel:
             if self._bg_cache_path != bg_rel:
-                if not self._load_rle_bg(bg_rel):
-                    self._bg_cache_path = None
-            if self._bg_cache_path == bg_rel and self._bg_cache_fb is not None:
+                self._bg_cache_path = bg_rel
+                self._bg_cache_valid = self._load_rle_bg(bg_rel)
+            if self._bg_cache_valid and self._bg_cache_fb is not None:
                 self.canvas.blit(self._bg_cache_fb, 0, 0)
                 return
 
