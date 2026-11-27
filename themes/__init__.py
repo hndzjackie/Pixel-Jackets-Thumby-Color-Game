@@ -14,7 +14,7 @@ from themes.chicken.theme import THEME as THEME_CHICKEN
 from common import compile_spans, SPRITE_SCALE, _SPAN_CACHE
 
 # Active selectable character themes (4 teammate character slots):
-# - Bon:    themes/penguin/theme.py (THEME_PENGUIN)
+# - Bon:    themes/buzz/theme.py (THEME_BUZZ)
 # - Jackie: themes/groot/theme.py   (THEME_GROOT)
 # - Nick:   themes/chicken/theme.py (THEME_CHICKEN)
 # - Kerry:  themes/bear/theme.py    (THEME_BEAR)
