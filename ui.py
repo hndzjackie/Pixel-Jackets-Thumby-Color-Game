@@ -113,7 +113,7 @@ def draw_char_select_screen(d, selected_idx, themes, ticks):
 
     # Bottom button instructions
     if (ticks // 12) % 2 == 0:
-        d.drawText("A=CONFIRM", 4, SCREEN_H - 14, palette["fg"], scale=2)
+        d.drawText("A=START", 4, SCREEN_H - 14, palette["fg"], scale=2)
     d.drawText("B=BACK", SCREEN_W - 52, SCREEN_H - 14, palette["fg"], scale=2)
 
     d.update()

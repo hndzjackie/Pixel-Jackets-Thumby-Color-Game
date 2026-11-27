@@ -10,7 +10,7 @@ from common import make_color, register_multicolor_sprite
 DAY_PALETTE = {
     "bg":       make_color(0.365, 0.541, 0.651),  # Sky blue from bg_day.png
     "fg":       make_color(0.080, 0.120, 0.180),  # Crisp dark HUD text
-    "player":   make_color(0.580, 0.525, 0.435),  # Groot's tan/taupe coat color
+    "player":   make_color(0.060, 0.240, 0.080),  # Dark forest green UI accent (Groot sprite uses multicolor map)
     "obstacle": make_color(0.839, 0.188, 0.157),  # Fire hydrant red fallback
     "flier":    make_color(0.851, 0.224, 0.200),  # Mosquito red-eye accent
     "scenery":  make_color(0.950, 0.960, 0.980),  # Scenery fallback
@@ -20,7 +20,7 @@ DAY_PALETTE = {
 NIGHT_PALETTE = {
     "bg":       make_color(0.055, 0.059, 0.192),  # Deep night sky from bg_night.png
     "fg":       make_color(0.960, 0.900, 0.550),  # Warm window-light gold for HUD text
-    "player":   make_color(0.580, 0.525, 0.435),  # Groot's tan/taupe coat color
+    "player":   make_color(0.580, 0.525, 0.435),  # Groot's tan/taupe coat color (readable on dark bg)
     "obstacle": make_color(0.839, 0.188, 0.157),  # Fire hydrant red fallback
     "flier":    make_color(1.000, 0.420, 0.350),  # Night flying hazard accent
     "scenery":  make_color(0.250, 0.350, 0.550),  # Night scenery fallback
