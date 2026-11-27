@@ -64,14 +64,15 @@ CHAR_ICON = register_multicolor_sprite([
 # -------------------------------
 
 # Obstacles
-_LOG_PAIR = [r + "0" + r for r in BEAR_OBS_GROUND]
+_LOGS_2 = [r + r for r in BEAR_OBS_GROUND]
+_LOGS_3 = [r + r + r for r in BEAR_OBS_GROUND]
 
 LOG_SMALL_1 = register_multicolor_sprite(list(BEAR_OBS_GROUND), BEAR_SPRITE_COLORS, scale=1.25)
-LOG_SMALL_2 = register_multicolor_sprite(list(_LOG_PAIR), BEAR_SPRITE_COLORS, scale=1.20)
-LOG_SMALL_3 = register_multicolor_sprite(list(_LOG_PAIR), BEAR_SPRITE_COLORS, scale=1.15)
+LOG_SMALL_2 = register_multicolor_sprite(list(_LOGS_2), BEAR_SPRITE_COLORS, scale=1.20)
+LOG_SMALL_3 = register_multicolor_sprite(list(_LOGS_3), BEAR_SPRITE_COLORS, scale=1.15)
 LOG_LARGE_1 = register_multicolor_sprite(list(BEAR_OBS_GROUND), BEAR_SPRITE_COLORS, scale=1.50)
-LOG_LARGE_2 = register_multicolor_sprite(list(_LOG_PAIR), BEAR_SPRITE_COLORS, scale=1.35)
-LOG_LARGE_3 = register_multicolor_sprite(list(_LOG_PAIR), BEAR_SPRITE_COLORS, scale=1.20)
+LOG_LARGE_2 = register_multicolor_sprite(list(_LOGS_2), BEAR_SPRITE_COLORS, scale=1.35)
+LOG_LARGE_3 = register_multicolor_sprite(list(_LOGS_3), BEAR_SPRITE_COLORS, scale=1.15)
 
 OBSTACLES    = {
     "small_1": LOG_SMALL_1,

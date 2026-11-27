@@ -74,16 +74,6 @@ BEAR_RUN_1 = register_multicolor_sprite([
     "1111110000000000111111100",
 ], BEAR_SPRITE_COLORS)
 
-# sprite_sheets/bear/obs_ground.png
-_LOG_BASE = register_multicolor_sprite([
-    "000000010000",
-    "000000151000",
-    "000111111110",
-    "001557755181",
-    "001557751181",
-    "000111111110",
-], BEAR_SPRITE_COLORS)
-
 # sprite_sheets/bear/jump.png
 BEAR_JUMP = register_multicolor_sprite([
     "0000000000000000111001110",
@@ -121,12 +111,12 @@ BEAR_OBS_FLYING = register_multicolor_sprite([
 ], BEAR_SPRITE_COLORS)
 
 BEAR_OBS_GROUND = register_multicolor_sprite([
-    "000000010000",
-    "000000151000",
-    "000111111110",
-    "001557755181",
-    "001557751181",
-    "000111111110",
+    "00000010000",
+    "00000151000",
+    "00111111110",
+    "01557755181",
+    "01557751181",
+    "00111111110",
 ], BEAR_SPRITE_COLORS)
 
 # sprite_sheets/bear/stand.png

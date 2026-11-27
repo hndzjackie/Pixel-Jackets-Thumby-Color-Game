@@ -54,7 +54,7 @@ def draw_title_screen(d, hiscore, ticks, theme):
     draw_rows(d, 10, GROUND_Y - dh, frame, palette["player"])
 
     # Title header
-    title = "REXY RUNNER"
+    title = "PIXEL JACKETS"
     d.drawText(title, max(2, (SCREEN_W - (len(title) * 8)) // 2), 6, palette["fg"], scale=2)
 
     # High score
