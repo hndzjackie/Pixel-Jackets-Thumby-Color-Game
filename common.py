@@ -1,10 +1,10 @@
 # common.py
 # Shared hardware constants, display utilities, font, and drawing helpers.
-# All modules (player, obstacles, ui, themes, levels, RexyRunner) import from here.
+# All modules (player, obstacles, ui, themes, levels, PixelJackets) import from here.
 
 import sys
 # Ensure both local and Thumby Color device paths are in sys.path
-for p in ["/Games/RexyRunner", "."]:
+for p in ["/Games/PixelJackets", "."]:
     if p not in sys.path:
         sys.path.append(p)
 
@@ -45,8 +45,8 @@ except:
 # Persistent High Score Storage
 # -------------------------------
 SAVE_FILES = [
-    "/Games/RexyRunner/RexyRunnerSave.json",
-    "RexyRunnerSave.json",
+    "/Games/PixelJackets/PixelJacketsSave.json",
+    "PixelJacketsSave.json",
 ]
 
 def load_hiscore():
@@ -298,7 +298,7 @@ class Display128:
             except MemoryError:
                 return False
 
-        for prefix in ("/Games/RexyRunner/", ""):
+        for prefix in ("/Games/PixelJackets/", ""):
             try:
                 with open(prefix + rel_path, "rb") as f:
                     data = f.read()
@@ -342,7 +342,7 @@ class Display128:
                 self._bg_cache_valid = self._load_rle_bg(bg_rel)
             if self._bg_cache_valid and self._bg_cache_fb is not None:
                 self.canvas.blit(self._bg_cache_fb, 0, 0)
-                return
+            return
 
         pal = theme["palette"]["night" if is_night else "day"]
         self.fill(pal["bg"])
@@ -413,4 +413,3 @@ STATE_TITLE = 1
 STATE_CHAR_SELECT = 2
 STATE_PLAYING = 3
 STATE_GAMEOVER = 4
-

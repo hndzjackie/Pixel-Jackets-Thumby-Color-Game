@@ -136,19 +136,20 @@ LEVEL_4_KERRY = {
     "owner": "KERRY",
     "start_score": 300,               # Score 300+ (Endless)
     "night_mode": "cycle",            # Swaps day/night at 300 and every 100 pts after
-    "mirror": False,                  # Normal left-to-right run
+    "mirror": True,                   # Normal left-to-right run to reverse level 3 settings
+    "mirror_score": 330,              # Mirror kicks in at 330
     "speed_start": SPEED_START,       # 2.8 (from common.py)
     "speed_max": SPEED_MAX,           # 6.5 (from common.py)
     "acceleration": ACCELERATION,     # 0.0018 (from common.py)
     "min_gap": MIN_GAP,               # 44 (from common.py)
     "gap_coeff": GAP_COEFF,           # 0.65 (from common.py)
     "spawn_prob": SPAWN_PROB,         # 0.04 (from common.py)
-    "thin_prob": 0.15,                # Current RexyRunner.py default
+    "thin_prob": 0.05,                # Decrease thin probability for level 4 to 0.05
     "small_prob": 0.60,               # Current RexyRunner.py default
     "max_cluster": 3,                 # Current RexyRunner.py default (1..3)
     "flier_min_score": 80,            # Current RexyRunner.py default
-    "flier_min_speed": 3.4,           # Current RexyRunner.py default
-    "flier_prob": 0.015,              # Current RexyRunner.py default
+    "flier_min_speed": 5,             # Minimum run speed required before aerial fliers can appear
+    "flier_prob": 0.6,                # Double the flier probability from level 3
     "max_fliers": 1,                  # Current RexyRunner.py default
 }
 

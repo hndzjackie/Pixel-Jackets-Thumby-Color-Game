@@ -1,12 +1,11 @@
-# RexyRunner.py
-# Rexy Runner for TinyCircuits Thumby Color (128x128)
-# Save to: /Games/RexyRunner/RexyRunner.py
-# Run: execfile('/Games/RexyRunner/RexyRunner.py')
+# Code from RexyRunner.py - Rexy Runner for TinyCircuits Thumby Color (128x128)
+# Save to: /Games/PixelJackets/main.py
+# Run: execfile('/Games/PixelJackets/main.py')
 #
 # Module Owner: Kerry (Entry Point & Main State Machine)
 
 import sys
-for p in ["/Games/RexyRunner", "."]:
+for p in ["/Games/PixelJackets", "."]:
     if p not in sys.path:
         sys.path.append(p)
 

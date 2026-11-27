@@ -13,7 +13,6 @@ from themes.bear.rgb_movement import (
     BEAR_CRASH,
     BEAR_OBS_FLYING,
     BEAR_OBS_GROUND,
-    BEAR_JUMP,
 )
 
 # -------------------------------
@@ -25,7 +24,7 @@ DAY_PALETTE = {
     "fg":       make_color(0.080, 0.120, 0.180),      # HUD & text color - RGB(20, 31, 46)
     "player":   make_color(0.5882, 0.3765, 0.1961),   # Bear fur color - RGB(150, 96, 50)
     "obstacle": make_color(0.4863, 0.3137, 0.1647),   # Ground hazards - RGB(124, 80, 42)
-    "flier":    make_color(0.85, 0.25, 0.20),         # Flying hazard - RGB()
+    "flier":    make_color(0.4863, 0.3137, 0.1647),   # Flying hazard - RGB(124, 80, 42)
     "scenery":  make_color(0.2157, 0.1686, 0.1373),   # Trees / background scenery - RGB(55, 43, 35)
     "ground":   make_color(0.3922, 0.5137, 0.3176),   # Grass - RGB(100, 131, 81)
 }
@@ -35,7 +34,7 @@ NIGHT_PALETTE = {
     "fg":       make_color(0.960, 0.900, 0.550),      # HUD & text color - RGB(245, 230, 140)
     "player":   make_color(0.5882, 0.3765, 0.1961),   # Bear fur color - RGB(150, 96, 50)
     "obstacle": make_color(0.4863, 0.3137, 0.1647),   # Ground hazards - RGB(124, 80, 42)
-    "flier":    make_color(1.00, 0.40, 0.35),         # Flying hazard - RGB()
+    "flier":    make_color(0.4863, 0.3137, 0.1647),   # Flying hazard - RGB(124, 80, 42)
     "scenery":  make_color(0.145, 0.106, 0.090),      # Trees / background scenery - RGB(37, 27, 23)
     "ground":   make_color(0.059, 0.094, 0.047),      # Grass - RGB(15, 24, 12)
 }
@@ -65,11 +64,28 @@ CHAR_ICON = register_multicolor_sprite([
 # -------------------------------
 
 # Obstacles
-OBSTACLES    = REXY_THEME["obstacles"]
+_LOG_PAIR = [r + "0" + r for r in BEAR_OBS_GROUND]
+
+LOG_SMALL_1 = register_multicolor_sprite(list(BEAR_OBS_GROUND), BEAR_SPRITE_COLORS, scale=1.25)
+LOG_SMALL_2 = register_multicolor_sprite(list(_LOG_PAIR), BEAR_SPRITE_COLORS, scale=1.20)
+LOG_SMALL_3 = register_multicolor_sprite(list(_LOG_PAIR), BEAR_SPRITE_COLORS, scale=1.15)
+LOG_LARGE_1 = register_multicolor_sprite(list(BEAR_OBS_GROUND), BEAR_SPRITE_COLORS, scale=1.50)
+LOG_LARGE_2 = register_multicolor_sprite(list(_LOG_PAIR), BEAR_SPRITE_COLORS, scale=1.35)
+LOG_LARGE_3 = register_multicolor_sprite(list(_LOG_PAIR), BEAR_SPRITE_COLORS, scale=1.20)
+
+OBSTACLES    = {
+    "small_1": LOG_SMALL_1,
+    "small_2": LOG_SMALL_2,
+    "small_3": LOG_SMALL_3,
+    "large_1": LOG_LARGE_1,
+    "large_2": LOG_LARGE_2,
+    "large_3": LOG_LARGE_3,
+    "flier": [BEAR_OBS_FLYING],
+}
 
 # Background
-SCENERY      = []
-GROUND_TILES = []
+SCENERY      = []  # Already included in background
+GROUND_TILES = []  # Already included in background
 
 # -------------------------------
 # 4. Master Theme Dictionary
@@ -82,6 +98,10 @@ THEME = {
     "palette": {
         "day": DAY_PALETTE,
         "night": NIGHT_PALETTE,
+    },
+    "bg_files": {
+        "day": "sprite_sheets/bear/bg_day.bin",
+        "night": "sprite_sheets/bear/bg_night.bin",
     },
     "player": {
         "stand": BEAR_STAND,

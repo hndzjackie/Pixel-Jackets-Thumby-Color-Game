@@ -13,7 +13,7 @@ An infinite runner for the TinyCircuits Thumby Color (RP2350, 128x128 color disp
 
 ```text
 Pixel-Jackets-Thumby-Color-Game/
-├── RexyRunner.py          # State machine, game loop, level/theme coordinator (Kerry)
+├── main.py                # State machine, game loop, level/theme coordinator (Kerry)
 ├── levels.py              # 4-level progression tuning & per-teammate level dicts (Shared / Per-Level Owner)
 ├── common.py              # Display128, compile_spans, draw_rows, constants (Shared)
 ├── player.py              # Runner physics, jump/duck state, hitbox (Nick)
@@ -33,7 +33,7 @@ Pixel-Jackets-Thumby-Color-Game/
 | **Level 1** | `0 – 99` | **Bon** | `LEVEL_1_BON` | `themes/buzz/theme.py` | [`obstacles.py`](obstacles.py): Spawner, scenery, fliers, ground, collision |
 | **Level 2** | `100 – 199` | **Jackie** | `LEVEL_2_JACKIE` | [`themes/groot/theme.py`](themes/groot/theme.py) (`GROOT`) | [`ui.py`](ui.py): Title screen, character carousel, HUD, Game Over |
 | **Level 3** | `200 – 299` | **Nick** | `LEVEL_3_NICK` | `themes/chicken/theme.py` | [`player.py`](player.py): Runner physics, variable jump, ducking, hitbox |
-| **Level 4** | `300+` (Endless) | **Kerry** | `LEVEL_4_KERRY` | `themes/bear/theme.py` | [`RexyRunner.py`](RexyRunner.py): Game coordinator, state machine, hiscore |
+| **Level 4** | `300+` (Endless) | **Kerry** | `LEVEL_4_KERRY` | `themes/bear/theme.py` | [`main.py`](main.py): Game coordinator, state machine, hiscore |
 
 ---
 
@@ -95,7 +95,7 @@ When building your selectable character (e.g. Jackie's Groot, Buzz, Bear, etc.):
 
 ## 📈 How to Customize Your Level ([`levels.py`](levels.py))
 
-Out of the box, all 4 level dictionaries in [`levels.py`](levels.py) are pre-filled with the baseline `RexyRunner.py` / `common.py` values—so the game works completely normally even before everyone has customized their level.
+Out of the box, all 4 level dictionaries in [`levels.py`](levels.py) are pre-filled with the baseline `main.py` / `common.py` values—so the game works completely normally even before everyone has customized their level.
 
 To design your assigned level without merge conflicts:
 
@@ -111,6 +111,17 @@ To design your assigned level without merge conflicts:
    - **Aerial Fliers**: `"flier_min_score"`, `"flier_min_speed"`, `"flier_prob"`, `"max_fliers"`
 
 ---
+
+## How to Download it to Thumby Color Device
+
+1. Follow the instructions [here](https://color.thumby.us/pages/getting-started-with-thonny/getting-started-with-thonny/) to download Thonny (recommended by Thumby Color)
+2. In the Raspberry Pi Pico section in the bottom left-hand side, double click on the Games folder
+3. Right click in the white space of the Raspberry Pi Pico section, select "New directory..." and name it PixelJackets 
+4. In your computer files, navigate to the GitHub Repo clone of Pixel-Jackets-Thumby-Color-Game and double click on it
+5. Select each of the files in the Pixel-Jackets-Thumby-Color-Game folder, right click, and select "Upload to /Games/PixelJackets"
+6. To run the game, click main.py in PixelJackets (lower left hand corner of GUI) and click the green "Run" button
+
+--- 
 
 ## 🎮 Controls (Thumby Color)
 

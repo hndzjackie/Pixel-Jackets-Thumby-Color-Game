@@ -13,7 +13,7 @@ venv/
 .idea/
 
 # Thumby saves & local runtime files
-RexyRunnerSave.json
+PixelJacketsSave.json
 *.json
 !arcade_description.txt
 
