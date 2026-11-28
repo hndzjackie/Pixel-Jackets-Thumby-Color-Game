@@ -124,12 +124,13 @@ class Game:
 
     def maybe_spawn_flier(self):
         lvl = self.level
-        #bon- lvl one to have only one flier per Run. First_flier_score will swpan so players have to jump or duck
-        # players will not have to jumo or duck with a ground object in the way
+        # Bon - lvl one to have only one flier per Run. First_flier_score will spawn so players have to jump or duck
+        # players will not have to jump or duck with a ground object in the way
         first = lvl.get("first_flier_score")
         if first is not None and not self.first_flier_done and self.score >= first:
-            edge_clear = (not self.obstacles) or / 
-                         (self.obstacles[-1].x + self.obstacles[-1].w + self.compute_gap() < SCREEN_W)
+            edge_clear = (not self.obstacles) or (
+                self.obstacles[-1].x + self.obstacles[-1].w + self.compute_gap() < SCREEN_W
+            )
             if not self.fliers and edge_clear:
                 self.first_flier_done = True
                 stand_h = max(26, self.player.current_size()[1])
