@@ -29,6 +29,7 @@
 #   "thin_prob"       : Probability (0.0 - 1.0) that a ground obstacle is a thin single hazard
 #   "small_prob"      : Cumulative probability threshold (thin_prob .. small_prob) for small hazards
 #   "max_cluster"     : Maximum obstacle cluster size (1, 2, or 3)
+#   "first_filer_score" : score threshold where aerial fliers can first spawn (default 70)
 #   "flier_min_score" : Minimum score required before aerial fliers can spawn
 #   "flier_min_speed" : Minimum run speed required before aerial fliers can spawn
 #   "flier_prob"      : Per-frame probability of spawning an aerial flier
@@ -58,15 +59,15 @@ LEVEL_1_BON = {
     "speed_start": SPEED_START,       # 2.8 (from common.py)
     "speed_max": SPEED_MAX,           # 6.5 (from common.py)
     "acceleration": ACCELERATION,     # 0.0018 (from common.py)
-    "min_gap": MIN_GAP,               # 44 (from common.py)
+    "min_gap": 95,               # 44 (from common.py)
     "gap_coeff": GAP_COEFF,           # 0.65 (from common.py)
-    "spawn_prob": SPAWN_PROB,         # 0.04 (from common.py)
-    "thin_prob": 0.15,                # Current RexyRunner.py default
-    "small_prob": 0.60,               # Current RexyRunner.py default
-    "max_cluster": 3,                 # Current RexyRunner.py default (1..3)
+    "spawn_prob": 0.025,         # 0.04 (from common.py)
+    "thin_prob": 0.25,                # Current RexyRunner.py default
+    "small_prob": 0.75,               # Current RexyRunner.py default
+    "max_cluster": 2,                 # Current RexyRunner.py default (1..3)
     "flier_min_score": 80,            # Current RexyRunner.py default
     "flier_min_speed": 3.4,           # Current RexyRunner.py default
-    "flier_prob": 0.015,              # Current RexyRunner.py default
+    "flier_prob": 0.008,              # Current RexyRunner.py default
     "max_fliers": 1,                  # Current RexyRunner.py default
 }
 
