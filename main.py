@@ -55,6 +55,7 @@ class Game:
         self.night = False
         self.mirror = False
         self.next_theme_swap = 100
+        self.first_flier_done = False
 
         self.level_idx = 0
         self.level = get_level(0)
@@ -123,6 +124,19 @@ class Game:
 
     def maybe_spawn_flier(self):
         lvl = self.level
+        #bon- lvl one to have only one flier per Run. First_flier_score will swpan so players have to jump or duck
+        # players will not have to jumo or duck with a ground object in the way
+        first = lvl.get("first_flier_score")
+        if first is not None and not self.first_flier_done and self.score >= first:
+            edge_clear = (not self.obstacles) or / 
+                         (self.obstacles[-1].x + self.obstacles[-1].w + self.compute_gap() < SCREEN_W)
+            if not self.fliers and edge_clear:
+                self.first_flier_done = True
+                stand_h = max(26, self.player.current_size()[1])
+                self.fliers.append(Flier(self, theme, GROUND_Y - stand_h))
+            return
+        #bon- lvl one code end
+
         if self.score < lvl.get("flier_min_score", 80) or self.speed < lvl.get("flier_min_speed", 3.4):
             return
         if len(self.fliers) >= lvl.get("max_fliers", 1):
