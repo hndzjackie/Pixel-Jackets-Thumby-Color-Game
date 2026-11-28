@@ -10,6 +10,7 @@
 import os
 import sys
 from pathlib import Path
+import click
 
 try:
     from PIL import Image  # type: ignore
@@ -66,7 +67,7 @@ def convert_bg_to_rle_bin(png_path, bin_path):
     print(f"Wrote {bin_path} ({len(out)} bytes, {len(color_list)} unique colors)")
 
 
-def convert_character_sprites(char_name, sprite_paths):
+def convert_character_sprites(char_name, sprite_paths, dry_run):
     if Image is None:
         raise RuntimeError("Pillow is required to run convert_assets.py (pip install -r requirements.txt)")
     palette = {}
@@ -120,34 +121,42 @@ def convert_character_sprites(char_name, sprite_paths):
             rows.append("".join(row_str))
         results[name] = rows
 
-    upper_name = char_name.upper()
-
     # Save theme to file
-    movement_rgb_file = Path("themes") / char_name / f"rgb_movement.py"
-    with movement_rgb_file.open("w") as file:
-        # Import necessary files
-        file.write("from common import make_color, register_multicolor_sprite\n\n")
+    if not dry_run:
+        upper_name = char_name.upper()
+        movement_rgb_file = Path("themes") / char_name / f"rgb_movement.py"
+        with movement_rgb_file.open("w") as file:
+            # Import necessary files
+            file.write("from common import make_color, register_multicolor_sprite\n\n")
 
-        # Save the sprite colors for the character
-        print(f"Saving {char_name} sprite colors to {movement_rgb_file}")
-        file.write(f"\n{upper_name}_SPRITE_COLORS = {{\n")
-        for key in palette_order:
-            ch, r, g, b = palette[key]
-            file.write(f'    "{ch}": make_color({r/255.0:.3f}, {g/255.0:.3f}, {b/255.0:.3f}),  # RGB({r}, {g}, {b})\n')
-        file.write("}\n\n")
+            # Save the sprite colors for the character
+            print(f"Saving {char_name} sprite colors to {movement_rgb_file}")
+            file.write(f"\n{upper_name}_SPRITE_COLORS = {{\n")
+            for key in palette_order:
+                ch, r, g, b = palette[key]
+                file.write(f'    "{ch}": make_color({r/255.0:.3f}, {g/255.0:.3f}, {b/255.0:.3f}),  # RGB({r}, {g}, {b})\n')
+            file.write("}\n\n")
 
-        # Save the pixel colors for the character's movement
-        print(f"Saving {char_name} movement pixels to {movement_rgb_file}")
+            # Save the pixel colors for the character's movement
+            print(f"Saving {char_name} movement pixels to {movement_rgb_file}")
+            for name, rows in results.items():
+                png_name = name.replace(f'{upper_name}_','').lower()
+                file.write(f"# sprite_sheets/{char_name}/{png_name}.png\n")
+                file.write(f"{name} = register_multicolor_sprite([\n")
+                for row in rows:
+                    file.write(f'    "{row}",\n')
+                file.write(f"], {upper_name}_SPRITE_COLORS)\n\n") 
+    else:
+        print("Printing sprites")
         for name, rows in results.items():
-            png_name = name.replace(f'{upper_name}_','').lower()
-            file.write(f"# sprite_sheets/{char_name}/{png_name}.png\n")
-            file.write(f"{name} = register_multicolor_sprite([\n")
+            print(f"{name} = register_multicolor_sprite([\n")
             for row in rows:
-                file.write(f'    "{row}",\n')
-            file.write(f"], {upper_name}_SPRITE_COLORS)\n\n")   
+                print(f'    "{row}",\n')
+            print(f"], {upper_name}_SPRITE_COLORS)\n\n")
 
-
-def main():
+@click.command()
+@click.option('--dry-run', is_flag=True, help='Whether to write to the file or not.')
+def main(dry_run):
     char_name = sys.argv[1].lower() if len(sys.argv) > 1 else "groot"
     base_dir = Path("sprite_sheets")
     if not base_dir.exists():
@@ -177,7 +186,7 @@ def main():
     convert_character_sprites(char_name, {
         f"{char_name.upper()}_{file.stem.upper()}": char_dir / file
         for file in file_names
-    })
+    }, dry_run)
 
 
 if __name__ == "__main__":
