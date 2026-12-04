@@ -4,7 +4,18 @@
 
 import sys
 # Ensure both local and Thumby Color device paths are in sys.path
-for p in ["/Games/PixelJackets", "."]:
+_BASE_DIRS = []
+try:
+    if "/" in __file__:
+        _here = __file__.rsplit("/", 1)[0]
+        if _here:
+            _BASE_DIRS.append(_here)
+except:
+    pass
+for _d in ("/Games/PixelJackets", "/Games/Pixel Jackets", "."):
+    if _d not in _BASE_DIRS:
+        _BASE_DIRS.append(_d)
+for p in _BASE_DIRS:
     if p not in sys.path:
         sys.path.append(p)
 
@@ -44,8 +55,7 @@ except:
 # -------------------------------
 # Persistent High Score Storage
 # -------------------------------
-SAVE_FILES = [
-    "/Games/PixelJackets/PixelJacketsSave.json",
+SAVE_FILES = [d + "/PixelJacketsSave.json" for d in _BASE_DIRS if d != "."] + [
     "PixelJacketsSave.json",
 ]
 
@@ -298,7 +308,7 @@ class Display128:
             except MemoryError:
                 return False
 
-        for prefix in ("/Games/PixelJackets/", ""):
+        for prefix in [d + "/" for d in _BASE_DIRS if d != "."] + [""]:
             try:
                 with open(prefix + rel_path, "rb") as f:
                     data = f.read()
@@ -342,7 +352,7 @@ class Display128:
                 self._bg_cache_valid = self._load_rle_bg(bg_rel)
             if self._bg_cache_valid and self._bg_cache_fb is not None:
                 self.canvas.blit(self._bg_cache_fb, 0, 0)
-            return
+                return
 
         pal = theme["palette"]["night" if is_night else "day"]
         self.fill(pal["bg"])

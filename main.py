@@ -5,7 +5,14 @@
 # Module Owner: Kerry (Entry Point & Main State Machine)
 
 import sys
-for p in ["/Games/PixelJackets", "."]:
+try:
+    if "/" in __file__:
+        _here = __file__.rsplit("/", 1)[0]
+        if _here and _here not in sys.path:
+            sys.path.append(_here)
+except:
+    pass
+for p in ["/Games/PixelJackets", "/Games/Pixel Jackets", "."]:
     if p not in sys.path:
         sys.path.append(p)
 
@@ -19,7 +26,7 @@ except ImportError:
     pass
 
 from common import (
-    SCREEN_W, GROUND_Y, display,
+    SCREEN_W, GROUND_Y, display, rows_size,
     load_hiscore, save_hiscore,
     btn_pressed, btn_just_pressed, beep,
     SPEED_START, SPEED_MAX, ACCELERATION,
@@ -56,6 +63,7 @@ class Game:
         self.mirror = False
         self.next_theme_swap = 100
         self.first_flier_done = False
+        self.spawn_cooldown_px = 0.0
 
         self.level_idx = 0
         self.level = get_level(0)
@@ -74,6 +82,25 @@ class Game:
             self.mirror = new_mirror
             self.obstacles = []
             self.fliers = []
+            grace = self.level.get("mirror_grace_frames", 0)
+            if grace > 0:
+                self.spawn_cooldown_px = max(self.spawn_cooldown_px, self.speed * grace)
+
+    def _sync_spawn_cooldown(self):
+        """Initialize shared cooldown from active hazards when entering a safe_flier_gap level."""
+        right = None
+        for ob in self.obstacles:
+            r = ob.x + ob.w
+            if right is None or r > right:
+                right = r
+        for f in self.fliers:
+            r = f.x + f.w
+            if right is None or r > right:
+                right = r
+        if right is not None:
+            needed = (right + self.compute_gap()) - SCREEN_W
+            if needed > self.spawn_cooldown_px:
+                self.spawn_cooldown_px = needed
 
     def _apply_level(self, level_idx, initial=False):
         """Activate level tuning without changing the player's selected character theme."""
@@ -86,6 +113,8 @@ class Game:
             self.speed = max(self.speed, start_spd)
 
         self._sync_mirror(initial=initial)
+        if not initial and self.level.get("safe_flier_gap", False):
+            self._sync_spawn_cooldown()
 
         night_mode = self.level.get("night_mode", "cycle")
         if night_mode == "night":
@@ -134,20 +163,40 @@ class Game:
             if not self.fliers and edge_clear:
                 self.first_flier_done = True
                 stand_h = max(26, self.player.current_size()[1])
-                self.fliers.append(Flier(self, theme, GROUND_Y - stand_h))
+                self.fliers.append(Flier(self.theme, GROUND_Y - stand_h))
             return
         #bon- lvl one code end
 
+        safe_gap = lvl.get("safe_flier_gap", False)
+        if safe_gap and self.spawn_cooldown_px > 0:
+            return
         if self.score < lvl.get("flier_min_score", 80) or self.speed < lvl.get("flier_min_speed", 3.4):
             return
         if len(self.fliers) >= lvl.get("max_fliers", 1):
             return
         if random.random() < lvl.get("flier_prob", 0.015):
-            stand_h = max(26, self.player.current_size()[1])
-            low_y = GROUND_Y - stand_h
+            if safe_gap:
+                stand_h = max(26, rows_size(self.player.jump_rows)[1])
+                low_y = GROUND_Y - stand_h
+                flier_frames = self.theme["obstacles"].get("flier", [])
+                duck_frames = self.player.duck_frames
+                if flier_frames and duck_frames:
+                    duck_ref = duck_frames[0] if isinstance(duck_frames[0], list) else duck_frames
+                    duck_h = rows_size(duck_ref)[1]
+                    duck_dh = min(18, max(10, duck_h - 6))
+                    duck_hit_top = GROUND_Y - duck_dh + 4
+                    flier_h = rows_size(flier_frames[0])[1]
+                    low_y = min(low_y, duck_hit_top - flier_h - 2)
+            else:
+                stand_h = max(26, self.player.current_size()[1])
+                low_y = GROUND_Y - stand_h
             high_y = GROUND_Y - 48
             y_level = random.choice([low_y, high_y])
-            self.fliers.append(Flier(self.theme, y_level))
+            flier = Flier(self.theme, y_level)
+            self.fliers.append(flier)
+            if safe_gap:
+                # Extra +4px buffer gives a bit of duck/jump transition room after fliers
+                self.spawn_cooldown_px = flier.w + self.compute_gap() + 4
 
     def compute_gap(self):
         min_gap = self.level.get("min_gap", MIN_GAP)
@@ -184,8 +233,10 @@ class Game:
                 self.next_theme_swap += 100
             self._sync_mirror()
 
-        # Scroll ground
+        # Scroll ground & shared spawn cooldown
         self.ground_scroll += self.speed
+        if self.spawn_cooldown_px > 0:
+            self.spawn_cooldown_px = max(0.0, self.spawn_cooldown_px - self.speed)
 
         # Obstacles
         for ob in self.obstacles:
@@ -193,19 +244,26 @@ class Game:
         self.obstacles = [o for o in self.obstacles if not o.remove]
 
         spawn_prob = self.level.get("spawn_prob", SPAWN_PROB)
-        need = (len(self.obstacles) == 0) or \
-               (self.obstacles[-1].x + self.obstacles[-1].w + self.compute_gap() < SCREEN_W)
+        safe_gap = self.level.get("safe_flier_gap", False)
+        if safe_gap:
+            need = self.spawn_cooldown_px <= 0
+        else:
+            need = (len(self.obstacles) == 0) or \
+                   (self.obstacles[-1].x + self.obstacles[-1].w + self.compute_gap() < SCREEN_W)
         if need and random.random() < spawn_prob:
             thin_prob = self.level.get("thin_prob", 0.15)
             small_prob = self.level.get("small_prob", 0.60)
             max_cluster = max(1, int(self.level.get("max_cluster", 3)))
             r = random.random()
             if r < thin_prob:
-                self.obstacles.append(Obstacle(self.theme, small=True, multi=1, thin=True))
+                ob = Obstacle(self.theme, small=True, multi=1, thin=True)
             elif r < small_prob:
-                self.obstacles.append(Obstacle(self.theme, small=True, multi=random.randint(1, max_cluster)))
+                ob = Obstacle(self.theme, small=True, multi=random.randint(1, max_cluster))
             else:
-                self.obstacles.append(Obstacle(self.theme, small=False, multi=random.randint(1, max_cluster)))
+                ob = Obstacle(self.theme, small=False, multi=random.randint(1, max_cluster))
+            self.obstacles.append(ob)
+            if safe_gap:
+                self.spawn_cooldown_px = ob.w + self.compute_gap()
 
         # Scenery (Clouds / Ambient)
         for sc in self.scenery:
@@ -267,7 +325,7 @@ selected_theme_idx = 0
 game = Game(selected_theme_idx, initial_hiscore)
 prev_jump = False
 
-screen_state = STATE_LOADING
+screen_state = STATE_CHAR_SELECT
 loading_ticks = 0
 title_ticks = 0
 char_select_ticks = 0
@@ -286,8 +344,8 @@ while True:
     if screen_state == STATE_LOADING:
         loading_ticks += 1
         if btn_just_pressed(engine_io.A) or loading_ticks > 35:
-            screen_state = STATE_TITLE
-            title_ticks = 0
+            screen_state = STATE_CHAR_SELECT
+            char_select_ticks = 0
         ui.draw_loading_screen(display, loading_ticks, game.theme)
 
     # --- STATE 1: TITLE SCREEN ---
@@ -323,19 +381,14 @@ while True:
             selected_theme_idx = (selected_theme_idx + 1) % len(ALL_THEMES)
             game.set_theme(selected_theme_idx)
 
-        # A = Confirm Character and Start Game
-        if btn_just_pressed(engine_io.A):
+        # A = Confirm Character and Start Game (brief debounce on launch)
+        if char_select_ticks > 6 and btn_just_pressed(engine_io.A):
             game.reset()
             game.started = True
             screen_state = STATE_PLAYING
             prev_jump = False
 
-        # B = Return to Title Screen
-        elif btn_just_pressed(engine_io.B):
-            screen_state = STATE_TITLE
-            title_ticks = 0
-
-        ui.draw_char_select_screen(display, selected_theme_idx, ALL_THEMES, char_select_ticks)
+        ui.draw_char_select_screen(display, selected_theme_idx, ALL_THEMES, char_select_ticks, game.hiscore)
 
     # --- STATE 3: PLAYING ---
     elif screen_state == STATE_PLAYING:
@@ -387,7 +440,7 @@ while True:
             prev_jump = False
             gameover_ticks = 0
 
-        # B = Return to title screen
+        # B = Return to classic Title Screen (themed to chosen hero)
         elif btn_just_pressed(engine_io.B):
             screen_state = STATE_TITLE
             title_ticks = 0

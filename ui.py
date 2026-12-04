@@ -71,7 +71,7 @@ def draw_title_screen(d, hiscore, ticks, theme):
 # -------------------------------
 # Character Select Menu (Jackie)
 # -------------------------------
-def draw_char_select_screen(d, selected_idx, themes, ticks):
+def draw_char_select_screen(d, selected_idx, themes, ticks, hiscore=0):
     """
     Carousel menu to browse and select between the team's 4 playable characters
     (Bon, Jackie's Groot, Nick, and Kerry, plus base fallback while in progress).
@@ -85,8 +85,8 @@ def draw_char_select_screen(d, selected_idx, themes, ticks):
     d.fill(palette["bg"])
 
     # Title
-    header = "SELECT HERO"
-    d.drawText(header, (SCREEN_W - (len(header) * 8)) // 2, 6, palette["fg"], scale=2)
+    header = "PIXEL JACKETS"
+    d.drawText(header, max(2, (SCREEN_W - (len(header) * 8)) // 2), 6, palette["fg"], scale=2)
 
     # Counter & Arrows: e.g. "< 1/5 >"
     num_str = "< " + str((selected_idx % total) + 1) + "/" + str(total) + " >"
@@ -111,10 +111,11 @@ def draw_char_select_screen(d, selected_idx, themes, ticks):
     # Ground line preview under character
     d.fillRect(16, py + ph + 2, SCREEN_W - 32, 2, palette["ground"])
 
-    # Bottom button instructions
+    # Bottom button instructions & High Score
     if (ticks // 12) % 2 == 0:
         d.drawText("A=START", 4, SCREEN_H - 14, palette["fg"], scale=2)
-    d.drawText("B=BACK", SCREEN_W - 52, SCREEN_H - 14, palette["fg"], scale=2)
+    hs_text = "HI:" + str(hiscore)
+    d.drawText(hs_text, max(4, SCREEN_W - (len(hs_text) * 8) - 4), SCREEN_H - 14, palette["fg"], scale=2)
 
     d.update()
 

@@ -49,7 +49,7 @@ CHAR_ICON = [
 # Shared Color Map (Groot + Fire Hydrant + Mosquito)
 # -------------------------------
 GROOT_SCALE = 1.50
-FLIER_SCALE = 1.85
+FLIER_SCALE = 1.45
 
 GROOT_SPRITE_COLORS = {
     # Groot palette (stand.png, run.png, crouch.png)
