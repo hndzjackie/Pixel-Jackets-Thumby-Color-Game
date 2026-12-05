@@ -12,6 +12,7 @@ from themes.bear.rgb_movement import (
     BEAR_CROUCH,
     BEAR_CRASH,
     BEAR_OBS_FLYING,
+    BEAR_OBS_FLYING_2,
     BEAR_OBS_GROUND,
 )
 
@@ -81,7 +82,7 @@ OBSTACLES    = {
     "large_1": LOG_LARGE_1,
     "large_2": LOG_LARGE_2,
     "large_3": LOG_LARGE_3,
-    "flier": [BEAR_OBS_FLYING],
+    "flier": [BEAR_OBS_FLYING, BEAR_OBS_FLYING_2],
 }
 
 # Background
