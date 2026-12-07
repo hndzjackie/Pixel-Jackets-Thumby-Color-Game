@@ -11,8 +11,7 @@
 #
 # THAT'S IT! The game will automatically show your character in the menu!
 
-from common import make_color,
-register_multicolor_sprite
+from common import make_color,register_multicolor_sprite
 
 # -------------------------------
 # 1. Custom Day & Night Palettes
@@ -280,7 +279,7 @@ FRISBEE_1 = register_multicolor_sprite(list(_FRISBEE_1), BUZZ_SPRITE_COLORS, sca
 FRISBEE_2 = register_multicolor_sprite(list(_FRISBEE_2), BUZZ_SPRITE_COLORS, scale=FLIER_SCALE)
 
 SCENERY = [] 
-GROUND_TIES = [] 
+GROUND_TILES = [] 
 
 OBSTACLES = {
     "small_1": BOOKS_SMALL_1,
