@@ -11,8 +11,8 @@
 #
 # THAT'S IT! The game will automatically show your character in the menu!
 
-from common import make_color
-from themes.rexy.theme import THEME as REXY_THEME
+from common import make_color,
+register_multicolor_sprite
 
 # -------------------------------
 # 1. Custom Day & Night Palettes
@@ -29,7 +29,7 @@ DAY_PALETTE = {
 }
 
 NIGHT_PALETTE = {
-    "bg":       make_color(0.55, 0.059, 0.192),
+    "bg":       make_color(0.055, 0.059, 0.192),
     "fg":       make_color(1.00, 1.00, 1.00),
     "player":   make_color(1.00, 0.70, 0.20),
     "obstacle": make_color(0.40, 0.75, 0.95),
@@ -278,7 +278,10 @@ BOOKS_LARGE_3 = register_multicolor_sprite(list(_BOOKS_TALL_PAIR), BUZZ_SPRITE_C
 
 FRISBEE_1 = register_multicolor_sprite(list(_FRISBEE_1), BUZZ_SPRITE_COLORS, scale=FLIER_SCALE)
 FRISBEE_2 = register_multicolor_sprite(list(_FRISBEE_2), BUZZ_SPRITE_COLORS, scale=FLIER_SCALE)
- 
+
+SCENERY = [] 
+GROUND_TIES = [] 
+
 OBSTACLES = {
     "small_1": BOOKS_SMALL_1,
     "small_2": BOOKS_SMALL_2,
